@@ -44,20 +44,45 @@ header {
 }
 
 /* BODY */
+#hardware-specs {
+    width: 100%;
+    border-collapse: collapse;
+}
+#hardware-specs,
+#hardware-specs th,
+#hardware-specs td {
+    border: 1px solid var(--border);
+}
+#hardware-specs td {
+    padding: 0.1rem 0.5rem;
+}
+.sidenote {
+    font-size: 8pt;
+}
 main {
     width: 60%;
     margin: 0 auto;
 }
 .code {
     padding: 0.5rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     background-color: var(--code-bg);
-    font-family: "JetBrains Mono";
+    font-family: "JetBrains Mono", monospace;
     font-size: 11pt;
+}
+.architecture {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    font-variant-ligatures: none;
+    line-height: 1.5;
 }
 .card {
     padding: 0.5rem 0.8rem;
     background-color: var(--surface);
-    border-radius: 25px
+    border-radius: 25px;
+    margin: 0 0 1.5rem 0
 }
 h2 {
     margin: 0.1rem 0 0.5rem 0

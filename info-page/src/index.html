@@ -12,7 +12,7 @@
         <nav class="header-nav">
             <a href="#beveiliging" class="header-nav-button">Algemeen</a>
             <a href="#algemeen" class="header-nav-button">Beveiliging</a>
-            <a href="#services" class="header-nav-button">Services</a>
+            <a href="#services" class="header-nav-button">Diensten</a>
             <a href="#deployment" class="header-nav-button">Deployment</a>
             <a href="#backups" class="header-nav-button">Back-ups</a>
         </nav>
@@ -21,6 +21,85 @@
     <main>
         <section id="algemeen">
             <h1>Algemeen</h1>
+            <p>
+                Voor het vak DevOps moeten alle studenten van het tweede jaar Cybersecurity & Cloud aan de AP hogeschool te antwerpen een self-hosted omgeving opzetten als examenopdracht.
+                Deze examenopdracht tracht minstens 5 verschillende diensten vai het publieke internet toegankelijk te maken.
+                De focus van de opdracht ligt voornamelijk op het beveiligen, automatiseren en onderhouden van de infrastructuur.
+                Deze infopagina dient als technische-documentatie van het project.
+                De gebruikte diensten, verschillende configuraties en opgebouwde infrastructuur wordt in dit document besproken.
+                In dit hoofdstuk focussen we vooral op de basisinfrastructuur waarop de verschillende diensten geïmplementeerd worden.
+            </p>
+            <h2>Hardware</h2>
+            <p>
+                De keuze van hardware was redelijk simpel. 
+                Vaak als er iemand in mijn familie een nieuwe laptop, gsm, tablet of dergelijke aankoopt, krijg ik de vraag of ik de oudere apparaten nog kan gebruiken.
+                Dit heeft ervoor gezorgd dat ik over de jaren een mis-match van allerlei soorten apparatuur thuis heb verzameld.
+                Sommige worden uiteen gehaald, terwijl anderen hergebruikt worden voor verschillende soorten experimenten voor allerlei soorten doeleinden.
+                Één van deze laptops is een Lenovo ... G50-70.
+                Hoewel dit een zwak apparaat is vergeleken met hedendaagse vereisten, is deze laptop meer dan geschikt voor deze opdracht.
+                De exacte specificaties staan hieronder uitgeschreven. 
+            </p>
+            <table id="hardware-specs">
+                <tr>
+                    <th>Component</th>
+                    <th>Model</th>
+                </tr>
+                <tr>
+                    <td>Modelnaam</td>
+                    <td>Lenovo G50-70 - Type 80DY</td>
+                </tr>
+                <tr>
+                    <td>Modelnummer</td>
+                    <td>20351</td>
+                </tr>
+                <tr>
+                    <td>OS</td>
+                    <td>Windows 8.1 64-bit</td>
+                </tr>
+                <tr>
+                    <td>CPU</td>
+                    <td>Intel Core i3-4030U</td>
+                </tr>
+                <tr>
+                    <td>RAM</td>
+                    <td>1x 4GB PC3L-12800 & 1x 2GB PC3-12800</td>
+                </tr>
+                <tr>
+                    <td>SSD</td>
+                    <td>1x 1TB 5400</td>
+                </tr>
+            </table>
+            <p class="sidenote">*Deze informatie gaat over de hardware zoals ik deze gekregen heb. Het besturingssysteem dat gebruikt wordt om de opdracht uit te werken, wordt hieronder besproken.</p>
+            <h2>Het Besturingssysteem</h2>
+            <p>
+                Helaas is Windows 8 niet echt geschikt voor servertoepassingen te draaien.
+                Daarom is het gekozen besturingssysteem Ubuntu Server 26.04 LTS, ookwel gekend als "Resolute Raccoon".
+                De redenen dat ik voor Resolute Raccoon heb gekozen is voornamelijk wegens voorgaande kennis.
+                Daarnaast werd tijdens Linux Services dat in het eerste jaar van de opleiding Cybersecurity & Cloud gegeven wordt, Ubuntu Server ook verkozen als besturingssysteem.
+                Daarom leek het mij ook verstandig om dit OS te gebruiken, in tegenstelling tot nog een ander besturingssysteem te leren kennen.
+            </p>
+            <h2>Algemene Werking</h2>
+            <p>
+                Op deze Ubuntu Server draaien verschillende Docker containers. Één voor elke service die draait. 
+                Als er een publieke verbinding gemaakt wordt, zal deze binnenkomen bij Traefik, de lokale reverse-proxy. 
+                De reverse-proxy stuurt op zijn beurt de verbinding door naar de juiste container. 
+                Het bepaalt welke container er moet aangesproken worden op basis van de URL die de gebruiker gebruikt.
+                Indien nodig, zal Traefik eerst een verbinding maken met ..., om de gebruiker te identificeren en authenticeren.
+                Als deze authenticatie gelukt is, dan zal de gebruiker toegang verkrijgen tot zijn toepassingen.
+            </p>
+            <pre class="code architecture">
+            Publieke verbinding --> Tailscale Funnel --> Traefik (Reverse Proxy)
+                                                                         │
+                                                                         │
+                                                                         ▼
+                                 Authenticatie <────────────────────────── ┐
+                                       │                                 │
+                                       │                                 ▼
+                                       ├── Applicatie 1             Infopagina
+                                       ├── Applicatie 2
+                                       ├── Applicatie 3
+                                       └── Applicatie 4
+            </pre>
         </section>
 
         <section id="beveiliging">
@@ -30,13 +109,14 @@
                 Om de firewall configuratie in te stellen, heb ik gebruik gemaakt van Uncomplicated Firewall (UFW).
                 Al het inkomend verkeer wordt standaard geblokeerd, terwijl uitgaande verbindingen worden toegestaan.
                 Er wordt één uitzondering gemaakt voor SSH-verkeer dat via de Tailscale-netwerkinterface (tailscale0) verloopt.
-                Deze uitzondering zorgt ervoor dat de server vanop afstand beheerd kan worden, over het privé VPN-netwerk. <br>
+                Deze uitzondering zorgt ervoor dat de server vanop afstand beheerd kan worden, over het privé VPN-netwerk. 
+                <br>
                 <br>
                 Voor de publieke bereikbaarheid van de webdiensten zal gebruik gemaakt worden van Tailscale Funnel.
                 Deze dienst staat in voor het beheer van TLS-certificaten en het doorsturen van HTTPS-verzoeken naar de lokale reverse proxy.
                 Hierdoor is het niet noodzakelijk om bijkomende poorten open te stellen in de firewall.
             </p>
-            <h3 class="service-subtitle">Configuratie</h3>
+            <h3 class="service-subtitle">Commando's</h3>
             <p>De gebruikte commando's om deze regels in te stellen zijn:</p>
             <p class="code">
                 sudo ufw default deny incoming <br>
@@ -45,7 +125,12 @@
                 sudo ufw enable <br>
                 sudo ufw status verbose <br>
             </p>
-
+            <h2>Toegang tot Applicaties</h2>
+            <p>
+                De identificatie en authentictie voor de applicaties zelf verloopt via .... Dit wordt later volledig toegelicht.
+                Om dit kort al even te benaderen, volstaat het om te zeggen dat voor alle diensten die draaiende zijn ... de gebruiker zal identificeren en authenticeren voor die sessie.
+                De uitzondering op deze regel is de informatie pagina. Dit is puur een statische pagina, zonder bijkomende functionaliteit. Hiervoor is dan ook geen authenticatie nodig.
+            <p>
         </section>
 
         <section id="services">
@@ -55,15 +140,67 @@
                 <h2 class="service-name">Tailscale</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
                 <p>
-                    Tailscale maakt het mogelijk om een veilig virtueel netwerk op te zetten tussen verschillende apparaten. Hierdoor kan er eenvoudig verbinding worden gemaakt met systemen op een andere locatie, bijvoorbeeld via SSH.
+                    Het doel van Tailscale in deze opdracht is tweedelig. 
+                    Enerzijds staat het toe een developer vanop afstand te verbinden met een server over een VPN-netwerk.
+                    Dit is enorm voordelig aangezien de developer geen fysieke toegang meer nodig heeft tot de machine om erop te werken.
+                    Hierdoor heb ik mijzelf in staat gesteld om vanop afstand aan de opdracht te kunnen voortwerken en kunnen testen.
+                    Anderzijds biedt de gratis versie van Tailscale een HTTPS service aan.
+                    Hierdoor wordt het mogelijk om de draaiende diensten aan te bieden over het publieke internet zonder bijkomende kost.
+                    Het nadeel hiervan is dat de domeinnaam van de website niet te kiezen is.
+                    Daarom kan de URL er raar uitzien.
                 </p>
                 <h3 class="service-subtitle">Motivatie</h3>
                 <p>
-                    Tailscale werd gekozen vanwege eerdere positieve ervaringen met de toepassing, onder andere tijdens tests met een Raspberry Pi 5. Daarnaast biedt het een eenvoudige manier om websites of diensten extern toegankelijk te maken zonder complexe netwerkinstellingen.
+                    De reden waarom ik Tailscale over verschillende alternatieven heb gekozen is redelijk simpel.
+                    Ik kende de service namelijk al, en deze stond en staat nog steeds actief op mijn hoofd-apparaten.
+                    Vanaf mijn eerste home-lab omgeving heb ik deze toel gebruikt om op een consistente manier te verbinden met b.v. mijn RaspBerry Pi 5.
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
                 <ul>
-                    <li>Momenteel enkel VPN-verbinding opgezet met eigen privé netwerk</li>
+                    <li>SSH-verbinding met andere apparaten binnen hetzelfde tailnet.</li>
+                    <li>Draaiende diensten worden aangeboden onder de hoofd-URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net</a></li>
+                    <li>Elke dienst krijgt zijn eigen URL, vertrekkend vanuit de hoofd-URL. Zo wordt de info-pagina URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net/info</a></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2 class="service-name">Traefik</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>
+                    Traefik is een moderne reverse proxy. 
+                    Dat betekent dat het automatisch verkeer kan doorsturen naar de juiste applicaties die achterliggend draaien.
+                    Dit doet het op basis van de domeinnaam of URL.
+                    De kracht van Traefik ligt in dat het automatisch Docker containers kan detecteren.
+                    Hierdoor, wanneer je een nieuwe container opstart, zorgt Traefik ervoor dat deze meteen bereikbaar wordt.
+                </p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    Traefik is geïmplementeerd in deze uitwerking omdat deze reverse-proxy aan bod is gekomen tijdens de les.
+                    Persoonlijk had ik nog geen ervaring met reverse-proxies, en dus geen reden om voor een andere dienst te kiezen.
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <ul>
+                    <li>Op het einde van alle applicaties staat dat deze afhankelijk zijn van Traefik. Dit is om eventuele conflicten te voorkomen tijdens de start-up van de diensten.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2 class="service-name">Nginx</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>
+                    Nginx is een lichte web-server.
+                    Het kan gebruikt worden om statische, of dynamische websites aan te bieden.
+                </p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    Voor statische web-pagina's zoals deze, of licht-dynamische web-pagina's zoals ... volstaat een lightweight webserver. 
+                    Zwaardere toepassingen zoals Apache bieden misschien meer mogelijkheden aan, maar in de context van deze opdracht zijn deze extra mogelijkheden het niet waard.
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <ul>
+                    <li>
+                        Draait de statische info-pagina.
+                    </li>
                 </ul>
             </div>
         </section>
@@ -80,8 +217,14 @@
     <div class="card">
         <h2 class="service-name">Tailscale</h2>
         <h3 class="service-subtitle">Algemeen doel</h3>
+        <p></p>
         <h3 class="service-subtitle">Motivatie</h3>
+        <p></p>
         <h3 class="service-subtitle">Technische opmerkingen</h3>
+        <ul>
+            <li>
+            </li>
+        </ul>
     </div>
     -->
 </body>
