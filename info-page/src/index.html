@@ -25,12 +25,33 @@
 
         <section id="beveiliging">
             <h1>Beveiliging</h1>
+            <h2 class="service-name">Firewall configuratie</h2>
+            <p>
+                Om de firewall configuratie in te stellen, heb ik gebruik gemaakt van Uncomplicated Firewall (UFW).
+                Al het inkomend verkeer wordt standaard geblokeerd, terwijl uitgaande verbindingen worden toegestaan.
+                Er wordt één uitzondering gemaakt voor SSH-verkeer dat via de Tailscale-netwerkinterface (tailscale0) verloopt.
+                Deze uitzondering zorgt ervoor dat de server vanop afstand beheerd kan worden, over het privé VPN-netwerk. <br>
+                <br>
+                Voor de publieke bereikbaarheid van de webdiensten zal gebruik gemaakt worden van Tailscale Funnel.
+                Deze dienst staat in voor het beheer van TLS-certificaten en het doorsturen van HTTPS-verzoeken naar de lokale reverse proxy.
+                Hierdoor is het niet noodzakelijk om bijkomende poorten open te stellen in de firewall.
+            </p>
+            <h3 class="service-subtitle">Configuratie</h3>
+            <p>De gebruikte commando's om deze regels in te stellen zijn:</p>
+            <p class="code">
+                sudo ufw default deny incoming <br>
+                sudo ufw default allow outgoing <br>
+                sudo ufw allow in on tailscale0 to any port 22 proto tcp <br>
+                sudo ufw enable <br>
+                sudo ufw status verbose <br>
+            </p>
+
         </section>
 
         <section id="services">
             <h1>Diensten</h1>
 
-            <div class="service-card">
+            <div class="card">
                 <h2 class="service-name">Tailscale</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
                 <p>
@@ -56,7 +77,7 @@
         </section>
     </main>
     <!-- DOCUMENTATIE TEMPLATE
-    <div class="service-card">
+    <div class="card">
         <h2 class="service-name">Tailscale</h2>
         <h3 class="service-subtitle">Algemeen doel</h3>
         <h3 class="service-subtitle">Motivatie</h3>

@@ -48,7 +48,12 @@ main {
     width: 60%;
     margin: 0 auto;
 }
-.service-card{
+.code {
+    padding: 0.5rem 0.8rem;
+    background-color: var(--code-bg);
+    font-family: "JetBrains Mono";
+}
+.card {
     padding: 0.5rem 0.8rem;
     background-color: var(--surface);
     border-radius: 25px
