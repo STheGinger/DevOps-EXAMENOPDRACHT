@@ -1,0 +1,4 @@
+# AUTHELIA
+authelia/users_database.yml
+authelia/secrets/
+authelia/data/
