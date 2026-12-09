@@ -1,0 +1,4 @@
+access_control:
+  default_policy: deny
+  rules:
+    - domain: "devops-s168011.tail2ce259.ts.net/*"
