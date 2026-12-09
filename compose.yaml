@@ -17,3 +17,22 @@ services:
             - "traefik.http.routers.info-page.rule=PathPrefix(`/`)"
             - "traefik.http.routers.info-page.entrypoints=web"
             - "traefik.http.services.info-page.loadbalancer.server.port=80"
+    
+    authelia:
+        image: authelia/authelia:4.39
+        restart: unless-stopped
+        volumes:
+            - ./authelia/configuration.yml:/config/configuration.yml:ro
+            - ./authelia/users_database.yml:/config/users_database.yml:ro
+            - ./authelia/secrets:/secrets:ro
+            - ./authelia/data:/data
+        environment:
+            AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /secrets/jwt_secret
+            AUTHELIA_SESSION_SECRET_FILE: /secrets/session_secret
+            AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /secrets/storage_encryption_key
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.authelia.rule=PathPrefix(`/authelia`)"
+            - "traefik.http.routers.authelia.entrypoints=web"
+            - "traefik.http.routers.authelia.priority=100"
+            - "traefik.http.services.authelia.loadbalancer.server.port=9091"
