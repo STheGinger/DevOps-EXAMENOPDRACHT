@@ -36,3 +36,6 @@ services:
             - "traefik.http.routers.authelia.entrypoints=web"
             - "traefik.http.routers.authelia.priority=100"
             - "traefik.http.services.authelia.loadbalancer.server.port=9091"
+            - "traefik.http.middlewares.authelia-slash.redirectregex.regex=^(https?://[^/]+/authelia)$$"
+            - "traefik.http.middlewares.authelia-slash.redirectregex.replacement=$${1}/"
+            - "traefik.http.routers.authelia.middlewares=authelia-slash"
