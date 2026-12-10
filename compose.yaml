@@ -43,3 +43,13 @@ services:
             - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
             - "traefik.http.middlewares.https-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
             - "traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true"
+    
+    jellyfin:
+        image: jellyfin/jellyfin:latest
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:8096:8096"
+        volumes:
+            - ./jellyfin/config:/config
+            - ./jellyfin/cache:/cache
+            - ./jellyfin/media:/media:ro

@@ -2,3 +2,8 @@
 authelia/users_database.yml
 authelia/secrets/
 authelia/data/
+
+# JELLYFIN
+jellyfin/config/
+jellyfin/cache/
+jellyfin/media/
