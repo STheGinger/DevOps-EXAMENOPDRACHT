@@ -95,10 +95,10 @@
                                                                          │
                                                                          │
                                                                          ▼
-                                    Authelia <──────────────────────────── ┐
+                                    Authelia <─────────────────────────────┐
                                        │                                 │
                                        │                                 ▼
-                                       ├── Applicatie 1             Infopagina
+                                       ├── Jellyfin                 Infopagina
                                        ├── Applicatie 2
                                        ├── Applicatie 3
                                        └── Applicatie 4
@@ -141,9 +141,12 @@
             </p>
             <h2>Toegang tot Applicaties</h2>
             <p>
-                De identificatie en authenticatie voor de applicaties zelf verloopt via Authelia. Dit wordt later volledig toegelicht.
-                Om dit kort al even te benaderen, volstaat het om te zeggen dat voor alle diensten die draaiende zijn Authelia de gebruiker zal identificeren en authenticeren voor die sessie.
-                De uitzondering op deze regel is de informatie pagina. Dit is puur een statische pagina, zonder bijkomende functionaliteit. Hiervoor is dan ook geen authenticatie nodig.
+                De identificatie en authenticatie voor de applicaties gebeurt op verschillende manieren.
+                Authelia wordt gebruikt voor mijn eigen applicatie te beveiligen (Nog niet geïmplementeerd).
+                Dit gebeurd aan de hand van ForwardAuth.
+                Voor Jellyfin maak ik een uitzondering op het gebruik van Authelia, en kies ik de authenticatie van Jellyfin zelf.
+                Deze keuze is gemaakt zodat andere clients die de applicatie gebruiken, zoals een gsm of tablet, nog steeds toegang kunnen verkrijgen tot Jellyfin.
+                De info-pagina blijft publiek toegankelijk
             <p>
         </section>
 
@@ -206,7 +209,9 @@
                     <li>Routering op basis van Docker-labels.</li>
                     <li>Containers worden enkel beschikbaar gesteld wanneer <code class="code-inline">traefik.enable=true</code> ingesteld is.</li>
                     <li>Traefik is op de host uitsluitend bereikbaar via de loopbackinterface.</li>
-                    <li>Integratie met Authelia via ForwardAuth (nog te implementeren)</li>
+                    <li>Statisch intern IP-adres: <code class="code-inline">172.30.0.10</code></li>
+                    <li>Integratie met Authelia via ForwardAuth</li>
+                    <li>Middleware voor het correct doorgeven van het HTTPS-protocol</li>
                 </ul>
             </div>
 
@@ -257,7 +262,35 @@
                         <li>Authenticatie gebeurt momenteel via single-factor authentication.</li>
                         <li>Bescherming tegen herhaaldelijke mislukte aanmeldpogingen.</li>
                         <li>Authenticatieportaal bereikbaar via <code class="code-inline">/authelia/.</code></li>
-                        <li>Integratie met Traefik via ForwardAuth is nog niet geïmplementeerd.</li>
+                        <li>Integratie met Traefik via ForwardAuth.</li>
+                    </ul>
+                </div>
+
+                <!-- Zelf geschreven, Technische opmerkingen door AI -->
+                <div class="card">
+                    <h2 class="service-name">Jellyfin</h2>
+                    <h3 class="service-subtitle">Algemeen doel</h3>
+                    <p>
+                        Jellyfin is een open-source mediaserver.
+                        Op deze server kan men dan verschillende DVD's of Series die thuis op DVD staan, online streamen zonder afhankelijk te zijn van abonnementen.
+                    </p>
+                    <h3 class="service-subtitle">Motivatie</h3>
+                    <p>
+                        Jellyfin is verkozen omdat ik thuis nog heel wat oude, en nieuwe DVD's heb liggen.
+                        Vaak verkies ik streaming-diensten boven deze DVD's, maar toch vind ik dat een DVD iets speciaals heeft dat streaming mist.
+                        Daarom heb ik ervoor gekozen om op deze manier mijn DVD-collectie terug leven in de blazen in de hoop hier terug meer naar te gaan kijken. 
+                    </p>
+                    <h3 class="service-subtitle">Technische opmerkingen</h3>
+                    <ul>
+                        <li>Publiek bereikbaar via <code class="code-inline">/jellyfin/</code>.</li>
+                        <li>interne poort <code clas="code-inline">8096</code>.</li>
+                        <li>Ingebouwde authenticatie en gebruikersbeheer.</li>
+                        <li>SQLite-database voor persistente gegevens.</li>
+                        <li>Afzonderlike volumes voor configuratie, cache en media.</li>
+                        <li>Mediabestanden gemount als read-only.</li>
+                        <li>Geen rechtstreeks gepubliceerde hostpoorten.</li>
+                        <li>Traefik ingesteld als vertrouwde proxy.</li>
+                        <li>Docker-image vastgelegd op een specifieke versietag.</li>
                     </ul>
                 </div>
         </section>
@@ -278,6 +311,14 @@
                 Voor zelf-geschreven applicaties maak ik gebruik van Dockerfiles om hiervan custom images te maken.
                 Alle images worden centraal beschreven vanuit een docker-compose bestand.
                 Vanuit ditzelfde docker-compose bestand kan men ook alle containers in één keer opstarten.
+            </p>
+            <h2>Docker Networking</h2>
+            <!-- AI -->
+            <p>
+                Docker verkrijgt toegang tot het internet via een Bridged network driver, die een subnet heeft van <code class="code-inline">172.30.0.0/24</code>.
+                Deze netwerk driver zorgt ervoor dat de draaiende containers een IP-adres krijgen in het subnet <code class="code-inline">172.30.0.128/25</code>.
+                Traefik krijgt een statisch IP-adres:<code class="code-inline">172.30.0.10</code>
+                Dit is noodzakelijk omdat ... (Reden uitvogelen)
             </p>
         </section>
 
