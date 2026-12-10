@@ -20,22 +20,24 @@
 
     <main>
         <section id="algemeen">
+            <!-- Zelf geschreven-->
             <h1>Algemeen</h1>
             <p>
                 Voor het vak DevOps moeten alle studenten van het tweede jaar Cybersecurity & Cloud aan de AP hogeschool te antwerpen een self-hosted omgeving opzetten als examenopdracht.
-                Deze examenopdracht tracht minstens 5 verschillende diensten vai het publieke internet toegankelijk te maken.
+                Deze examenopdracht tracht minstens 5 verschillende diensten via het publieke internet toegankelijk te maken.
                 De focus van de opdracht ligt voornamelijk op het beveiligen, automatiseren en onderhouden van de infrastructuur.
                 Deze infopagina dient als technische-documentatie van het project.
                 De gebruikte diensten, verschillende configuraties en opgebouwde infrastructuur wordt in dit document besproken.
                 In dit hoofdstuk focussen we vooral op de basisinfrastructuur waarop de verschillende diensten geïmplementeerd worden.
             </p>
+            <p class="sidenote">*Bepaalde delen van dit document zijn uitgeschreven met behulp van AI. Het gebruikte model is GPT-6.2 van OpenAI. Voor een volledige lijst, zie het hoofdstuk "AI-verantwoording"</p>
             <h2>Hardware</h2>
             <p>
                 De keuze van hardware was redelijk simpel. 
-                Vaak als er iemand in mijn familie een nieuwe laptop, gsm, tablet of dergelijke aankoopt, krijg ik de vraag of ik de oudere apparaten nog kan gebruiken.
-                Dit heeft ervoor gezorgd dat ik over de jaren een mis-match van allerlei soorten apparatuur thuis heb verzameld.
+                Vaak als er iemand in mijn familie een nieuwe laptop, gsm, tablet of dergelijke aankoopt, krijg ik de vraag of ik het oudere apparaat nog kan gebruiken.
+                Dit heeft ervoor gezorgd dat ik over de jaren een mis-match van allerlei soorten apparatuur thuis heb verzameld, waaronder verschillende oudere laptops.
                 Sommige worden uiteen gehaald, terwijl anderen hergebruikt worden voor verschillende soorten experimenten voor allerlei soorten doeleinden.
-                Één van deze laptops is een Lenovo ... G50-70.
+                Één van deze laptops is een Lenovo G50-70.
                 Hoewel dit een zwak apparaat is vergeleken met hedendaagse vereisten, is deze laptop meer dan geschikt voor deze opdracht.
                 De exacte specificaties staan hieronder uitgeschreven. 
             </p>
@@ -65,8 +67,8 @@
                     <td>1x 4GB PC3L-12800 & 1x 2GB PC3-12800</td>
                 </tr>
                 <tr>
-                    <td>SSD</td>
-                    <td>1x 1TB 5400</td>
+                    <td>HDD</td>
+                    <td>1x 1TB - 5400 RPM</td>
                 </tr>
             </table>
             <p class="sidenote">*Deze informatie gaat over de hardware zoals ik deze gekregen heb. Het besturingssysteem dat gebruikt wordt om de opdracht uit te werken, wordt hieronder besproken.</p>
@@ -81,18 +83,19 @@
             <h2>Algemene Werking</h2>
             <p>
                 Op deze Ubuntu Server draaien verschillende Docker containers. Één voor elke service die draait. 
-                Als er een publieke verbinding gemaakt wordt, zal deze binnenkomen bij Traefik, de lokale reverse-proxy. 
-                De reverse-proxy stuurt op zijn beurt de verbinding door naar de juiste container. 
+                De HTTPS-requests worden behandeld door een Tailscale Funnel, die de verzoeken doorstuurt daan Traefik.
+                Wanneer deze verzoeken aankomen zal Traefik, de lokale reverse-proxy, het verzoek doorsturen naar de juiste container. 
                 Het bepaalt welke container er moet aangesproken worden op basis van de URL die de gebruiker gebruikt.
-                Indien nodig, zal Traefik eerst een verbinding maken met ..., om de gebruiker te identificeren en authenticeren.
+                Indien nodig, zal Traefik eerst een verbinding maken met Authelia om de gebruiker te identificeren en authenticeren.
                 Als deze authenticatie gelukt is, dan zal de gebruiker toegang verkrijgen tot zijn toepassingen.
             </p>
+            <!-- Gemaakt met behulp van AI. Te vervangen door image. -->
             <pre class="code architecture">
             Publieke verbinding --> Tailscale Funnel --> Traefik (Reverse Proxy)
                                                                          │
                                                                          │
                                                                          ▼
-                                 Authenticatie <────────────────────────── ┐
+                                    Authelia <──────────────────────────── ┐
                                        │                                 │
                                        │                                 ▼
                                        ├── Applicatie 1             Infopagina
@@ -102,19 +105,30 @@
             </pre>
         </section>
 
+        <!-- Aangevuld met behulp van AI -->
         <section id="beveiliging">
             <h1>Beveiliging</h1>
             <h2 class="service-name">Firewall configuratie</h2>
             <p>
                 Om de firewall configuratie in te stellen, heb ik gebruik gemaakt van Uncomplicated Firewall (UFW).
                 Al het inkomend verkeer wordt standaard geblokeerd, terwijl uitgaande verbindingen worden toegestaan.
-                Er wordt één uitzondering gemaakt voor SSH-verkeer dat via de Tailscale-netwerkinterface (tailscale0) verloopt.
-                Deze uitzondering zorgt ervoor dat de server vanop afstand beheerd kan worden, over het privé VPN-netwerk. 
+                Op deze firewallregels zijn een paar uitzonderingen gemaakt, onder andere voor SSH-verkeer.
+                De server is ingesteld om enkel SSH-verkeer dat via de Tailscale-netwerkinterface (tailscale0) verloopt toe te laten.
+                Deze uitzondering zorgt ervoor dat de server vanop afstand beheerd kan worden, over het privé VPN-netwerk.
+                Tailscale gebruikt ook zijn eigen network access policies.
+                Daarbuiten is er nog het gevaar dat Docker zijn eigen firewall gebruikt.
+                Dit betekent dat draaiende Docker containers mogelijks niet onderhevig zijn aan de UFW regels.
+                Onderlinge communicatie tussen de containers verloopt dan ook via het intern Docker netwerk.
                 <br>
                 <br>
-                Voor de publieke bereikbaarheid van de webdiensten zal gebruik gemaakt worden van Tailscale Funnel.
+                Voor de publieke bereikbaarheid van de webdiensten wordt gebruik gemaakt van Tailscale Funnel.
+                Tailscale gebruikt zijn eigen toegangsbeleid op zijn eigen (logische) netwerk-interface.
+                Dit betekent dat de regels hiervoor mogelijks niet volledig onderheven zijn aan de ingestelde firewall regels.
                 Deze dienst staat in voor het beheer van TLS-certificaten en het doorsturen van HTTPS-verzoeken naar de lokale reverse proxy.
                 Hierdoor is het niet noodzakelijk om bijkomende poorten open te stellen in de firewall.
+                <br>
+                <br>
+
             </p>
             <h3 class="service-subtitle">Commando's</h3>
             <p>De gebruikte commando's om deze regels in te stellen zijn:</p>
@@ -127,8 +141,8 @@
             </p>
             <h2>Toegang tot Applicaties</h2>
             <p>
-                De identificatie en authentictie voor de applicaties zelf verloopt via .... Dit wordt later volledig toegelicht.
-                Om dit kort al even te benaderen, volstaat het om te zeggen dat voor alle diensten die draaiende zijn ... de gebruiker zal identificeren en authenticeren voor die sessie.
+                De identificatie en authenticatie voor de applicaties zelf verloopt via Authelia. Dit wordt later volledig toegelicht.
+                Om dit kort al even te benaderen, volstaat het om te zeggen dat voor alle diensten die draaiende zijn Authelia de gebruiker zal identificeren en authenticeren voor die sessie.
                 De uitzondering op deze regel is de informatie pagina. Dit is puur een statische pagina, zonder bijkomende functionaliteit. Hiervoor is dan ook geen authenticatie nodig.
             <p>
         </section>
@@ -136,6 +150,7 @@
         <section id="services">
             <h1>Diensten</h1>
 
+            <!--Grotendeels zelfgeschreven-->
             <div class="card">
                 <h2 class="service-name">Tailscale</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
@@ -157,12 +172,18 @@
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
                 <ul>
+                    <!-- Mix ik & GPT-6.2 -->
                     <li>SSH-verbinding met andere apparaten binnen hetzelfde tailnet.</li>
+                    <li>Tailscale-Funnel zorgt voor de publieke bereikbaarheid via HTTPS.</li>
+                    <li>TLS-terminatie gebeurt lokaal door Tailscale</li>
+                    <li>HTTP-verzoeken worden doorgestuurd naar <code class="code-inline">127.0.0.1:8080</code>, waarop traefik bereikbaar is.</li>
+                    <li>Er is geen port-forwarding nodig op de router.</li>
                     <li>Draaiende diensten worden aangeboden onder de hoofd-URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net</a></li>
-                    <li>Elke dienst krijgt zijn eigen URL, vertrekkend vanuit de hoofd-URL. Zo wordt de info-pagina URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net/info</a></li>
+                    <li>Elke dienst krijgt zijn eigen URL, vertrekkend vanuit de hoofd-URL. Zo wordt de info-pagina URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net</a></li>
                 </ul>
             </div>
 
+            <!--Self Written, Technische Opmerkingen door GPT6.2-->
             <div class="card">
                 <h2 class="service-name">Traefik</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
@@ -172,6 +193,7 @@
                     Dit doet het op basis van de domeinnaam of URL.
                     De kracht van Traefik ligt in dat het automatisch Docker containers kan detecteren.
                     Hierdoor, wanneer je een nieuwe container opstart, zorgt Traefik ervoor dat deze meteen bereikbaar wordt.
+                    In deze toepassing is deze instelling uitgeschakeld.
                 </p>
                 <h3 class="service-subtitle">Motivatie</h3>
                 <p>
@@ -180,10 +202,15 @@
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
                 <ul>
-                    <li>Op het einde van alle applicaties staat dat deze afhankelijk zijn van Traefik. Dit is om eventuele conflicten te voorkomen tijdens de start-up van de diensten.</li>
+                    <li>Automatische detectie van Docker-containers via de Docker-provider.</li>
+                    <li>Routering op basis van Docker-labels.</li>
+                    <li>Containers worden enkel beschikbaar gesteld wanneer <code class="code-inline">traefik.enable=true</code> ingesteld is.</li>
+                    <li>Traefik is op de host uitsluitend bereikbaar via de loopbackinterface.</li>
+                    <li>Integratie met Authelia via ForwardAuth (nog te implementeren)</li>
                 </ul>
             </div>
 
+            <!--Self-written, Technische opmerkingen door GPT6.2 -->
             <div class="card">
                 <h2 class="service-name">Nginx</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
@@ -198,15 +225,60 @@
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
                 <ul>
-                    <li>
-                        Draait de statische info-pagina.
-                    </li>
+                    <li>Draait de statische info-pagina.</li>
+                    <li>De Docker-image wordt opgebouwd aan de hand van een eigen Dockerfile.</li>
+                    <li>De HTML- en CSS-bestanden worden tijdens het buildproces in de image gekopieerd.</li>
+                    <li>De Container stelt zelf geen poorten beschikbaar op de host.</li>
+                    <li>De infopagina is publiek toegankelijk zonder authenticatie.</li>
                 </ul>
             </div>
+
+            <!-- GPT 6.2 -->
+                <div class="card">
+                    <h2 class="service-name">Authelia</h2>
+                    <h3 class="service-subtitle">Algemeen doel</h3>
+                    <p>
+                        Authelia is een open-source authenticatie- en autorisatieserver die gebruikt kan worden in combinatie met een reverse proxy.
+                        Het doel van Authelia binnen deze opdracht is het centraliseren van de identificatie, authenticatie en toegangscontrole voor de verschillende webapplicaties.
+                    </p>
+                    <h3 class="service-subtitle">Motivatie</h3>
+                    <p>
+                        Door gebruik te maken van een centrale authenticatieserver hoeft niet voor iedere applicatie afzonderlijk een authenticatiemechanisme geïmplementeerd te worden.
+                        Dit vereenvoudigt het beheer van gebruikersaccounts en toegangsrechten.
+                    </p>
+                    <h3 class="service-subtitle">Technische opmerkingen</h3>
+                    <ul>
+                        <li>Draait als afzonderlijke Docker-container.</li>
+                        <li>Gebruikersbeheer gebeurt via een lokaal YAML-bestand.</li>
+                        <li>Wachtwoorden worden gehasht met Argon2id.</li>
+                        <li>SQLite wordt gebruikt voor persistente opslag.</li>
+                        <li>Gevoelige configuratiewaarden worden opgeslagen in afzonderlijke secret-bestanden.</li>
+                        <li>Secrets en gebruikersgegevens worden uitgesloten van versiebeheer.</li>
+                        <li>Authenticatie gebeurt momenteel via single-factor authentication.</li>
+                        <li>Bescherming tegen herhaaldelijke mislukte aanmeldpogingen.</li>
+                        <li>Authenticatieportaal bereikbaar via <code class="code-inline">/authelia/.</code></li>
+                        <li>Integratie met Traefik via ForwardAuth is nog niet geïmplementeerd.</li>
+                    </ul>
+                </div>
         </section>
 
         <section id="deployment">
             <h1>Deployment</h1>
+            <h2>Git & GitHub</h2>
+            <p>
+                Git is de verkozen versiebeheer software die gebruikt wordt tijdens development van die project.
+                Ook worden de broncode van dit project publiek opengesteld op GitHub.
+                De link daarvoor is <a href="https://github.com/STheGinger/DevOps-EXAMENOPDRACHT">hier</a> terug te vinden.
+                Voor de commit-berichten zo ordelijk mogelijk te houden. Heb ik gekozen om het "Conventional Commits" formaat.
+                Geheime gegevens, zoals wachtwoorden, e-mail adressen en persoonsgegevens worden uitgesloten uit de GitHub updates.
+                Dit wordt gedaan door de bestandsnamen toe te voegen aan het <code class="code-inline">.gitignore</code> bestand.
+            </p>
+            <h2>Docker</h2>
+            <p>
+                Voor zelf-geschreven applicaties maak ik gebruik van Dockerfiles om hiervan custom images te maken.
+                Alle images worden centraal beschreven vanuit een docker-compose bestand.
+                Vanuit ditzelfde docker-compose bestand kan men ook alle containers in één keer opstarten.
+            </p>
         </section>
 
         <section id="backups">
