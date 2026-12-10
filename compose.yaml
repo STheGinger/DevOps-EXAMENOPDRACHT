@@ -39,8 +39,8 @@ services:
             - "traefik.http.middlewares.authelia-slash.redirectregex.regex=^(https?://[^/]+/authelia)$$"
             - "traefik.http.middlewares.authelia-slash.redirectregex.replacement=$${1}/"
             - "traefik.http.routers.authelia.middlewares=authelia-slash"
-            - "traefik.http.middelwares.authelia.forwardauth.address=http://authelia:9091/authelia/api/authz/forward-auth"
-            - "traefik.http.middelwares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
+            - "traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/authelia/api/authz/forward-auth"
+            - "traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email"
 
     whoami:
         image: traefik/whoami:v1.11
