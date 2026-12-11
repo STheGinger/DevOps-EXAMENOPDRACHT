@@ -62,6 +62,22 @@ services:
             - "traefik.http.routers.jellyfin.middlewares=https-headers@docker"
             - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
 
+    navidrome:
+        image: navidrome/navidrome:0.65.0
+        user: "1000:1000"
+        restart: unless-stopped
+        environment:
+            ND_BASEURL: "/music"
+            ND_LOGLEVEL: "info"
+        volumes:
+            - ./navidrome/data:/data
+            - ./navidrome/music:/music:ro
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.navidrome.rule=Path(`/music`) || PathPrefix(`/music/`)"
+            - "traefik.http.routers.navidrome.entrypoints=web"
+            - "traefik.http.routers.navidrome.middlewares=https-headers@docker"
+            - "traefik.http.services.navidrome.loadbalancer.server.port=4533"
 networks:
     default:
         driver: bridge
