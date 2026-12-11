@@ -99,7 +99,7 @@
                                        │                                 │
                                        │                                 ▼
                                        ├── Jellyfin                 Infopagina
-                                       ├── Applicatie 2
+                                       ├── Navidrome
                                        ├── Applicatie 3
                                        └── Applicatie 4
             </pre>
@@ -144,7 +144,7 @@
                 De identificatie en authenticatie voor de applicaties gebeurt op verschillende manieren.
                 Authelia wordt gebruikt voor mijn eigen applicatie te beveiligen (Nog niet geïmplementeerd).
                 Dit gebeurd aan de hand van ForwardAuth.
-                Voor Jellyfin maak ik een uitzondering op het gebruik van Authelia, en kies ik de authenticatie van Jellyfin zelf.
+                Voor Jellyfin en Navidrome verkies ik de authenticatie methode van de diensten zelf.
                 Deze keuze is gemaakt zodat andere clients die de applicatie gebruiken, zoals een gsm of tablet, nog steeds toegang kunnen verkrijgen tot Jellyfin.
                 De info-pagina blijft publiek toegankelijk
             <p>
@@ -291,6 +291,40 @@
                         <li>Geen rechtstreeks gepubliceerde hostpoorten.</li>
                         <li>Traefik ingesteld als vertrouwde proxy.</li>
                         <li>Docker-image vastgelegd op een specifieke versietag.</li>
+                    </ul>
+                </div>
+
+                <!-- Zelf-geschreven Technische opmerkingen door AI -->
+                <div class="card">
+                    <h2 class="service-name">Navidrome</h2>
+                    <h3 class="service-subtitle">Algemeen doel</h3>
+                    <p>
+                        Navidrome is een self-hosted muziekstreamingserver.
+                        Met dat optische drives moeilijker tot niet meer te vinden zijn in laptops, is het moeilijker geworden om CD's af te spelen.
+                        Hier biedt Navidrome een oplossing voor.
+                        Door een gedigitaliseerde versie van de CD, in lossless of lossy formaat, te adverteren over het internet, kunnen deze vanaf overal gestreamed worden.
+                    </p>
+                    <h3 class="service-subtitle">Motivatie</h3>
+                    <p>
+                        Thuis hebben wij altijd al een grote verzameling CD's gehad.
+                        Deze verzameling is in de afgelopen jaren minder en minder gebruikt.
+                        Toch vind ik het jammer dat klassieke titels zoals Money for Nothing van Dire Straits gewoon stof staan te verzamelen.
+                        Daarom wou ik bij deze een poging doen om deze verzameling nieuw leven in te blazen.
+                    </p>
+                    <h3 class="service-subtitle">Technische opmerkingen</h3>
+                    <ul>
+                        <li>Publiek bereikbaar via <code class="code-inline">/music/</code></li>
+                        <li>De gebruikte interne poort is <code class="code-inline">4533</code>.</li>
+                        <li>De gebruikte docker image is <code class="code-inline">navidrome/navidrome:0.65.0</code>.</li>
+                        <li>Achterliggend gebruikt Navidrome SQLite als database voor persistente gegevens.</li>
+                        <li>Persistente gegevens worden per volume gelinkt aan <code class="code-inline">./navidrome/data</code></li>
+                        <li>De ingebouwde authenticatie wordt gebruikt.</li>
+                        <li>De base URL voor Navidrome is <code class="code-inline">ND_BASEURL=/music</code>.</li>
+                        <li>
+                            Audiobestanden worden per volume gelinkt aan <code class="code-inline">./navidrome/music</code>.
+                            De bestandsstructuur voor albums is: <code class="code-inline">./navidrome/music/[ARTIST]/[ALBUM]</code>
+                        </li>
+                        <li>Audiobestanden worden enkel toegankelijk gesteld met read-only toegang.</li>
                     </ul>
                 </div>
         </section>
