@@ -12,3 +12,7 @@ jellyfin/media/
 navidrome/data/
 navidrome/music/
 
+# AUDIOBOOKSHELF
+audiobookshelf/config/
+audiobookshelf/metadata/
+audiobookshelf/audiobooks/
