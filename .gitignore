@@ -17,8 +17,11 @@ audiobookshelf/config/
 audiobookshelf/metadata/
 audiobookshelf/audiobooks/
 
-# Media Catalogue
+# MEDIA CATALOGUE
 media-catalogue/secrets/
+media-catalogue/uploads/
+media-catalogue/backend/database.ts
+media-catalogue/backend/.env
+media-catalogue/backend/node_modules/
+media-catalogue/backend/dist/
 node_modules
-.env
-
