@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+    margin: 0;
+    background: #17191c;
+    color: #e8eaed;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+}
+header, main { max-width: 1150px; margin: auto; padding: 1rem 1.5rem; }
+header p { color: #b6bec8; margin-top: 0; }
+#workspace { border: 0; padding: 0; margin: 0; min-width: 0; }
+#workspace > legend { font-weight: bold; }
+section { margin-bottom: 1.5rem; }
+.toolbar, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.fields, .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .8rem;
+}
+.fields { border: 1px solid #444a52; border-radius: 8px; margin: 0 0 1rem; padding: 1rem; }
+legend { padding: 0 .4rem; }
+label { display: flex; flex-direction: column; gap: .3rem; }
+.checkbox { flex-direction: row; align-items: center; }
+input, select, textarea, button { font: inherit; }
+input:not([type="checkbox"]), select, textarea {
+    width: 100%; padding: .5rem; border: 1px solid #59616c;
+    border-radius: 5px; background: #22262b; color: inherit;
+}
+button {
+    cursor: pointer; border: 1px solid #59616c; border-radius: 5px;
+    padding: .5rem .85rem; background: #343c46; color: inherit;
+}
+button:disabled { cursor: default; opacity: .6; }
+button:hover:not(:disabled) { background: #485564; }
+:focus-visible { outline: 2px solid #90c6ff; outline-offset: 3px; }
+.card {
+    padding: 1rem; background: #22262b; border: 1px solid #444a52;
+    border-radius: 8px; min-width: 0; overflow-wrap: anywhere;
+}
+.card h3 { margin: .6rem 0 .3rem; }
+.card p { margin: .4rem 0; }
+.cover {
+    height: 190px; background: #30353d; color: #bcc4cf;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px; overflow: hidden;
+}
+.cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#status { color: #b9d8f8; min-height: 1.5em; }
+@media (max-width: 500px) {
+    header, main { padding: 1rem; }
+    .fields, .cards { grid-template-columns: 1fr; }
+    .toolbar { align-items: stretch; flex-direction: column; }
+}

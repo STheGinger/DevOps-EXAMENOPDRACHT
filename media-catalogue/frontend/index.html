@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Catalogue</title>
+    <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+    <header>
+        <h1>Media Catalogue</h1>
+        <p>My personal media collection</p>
+    </header>
+    <main>
+        <p id="status" role="status">Loading catalogue...</p>
+        <fieldset id="workspace">
+            <legend>Collection</legend>
+            <section class="toolbar">
+                <label>Media type
+                    <select id="category">
+                        <option value="books">Books</option>
+                        <option value="dvds">DVDs &amp; Blu-rays</option>
+                        <option value="cds">CDs</option>
+                        <option value="audiobooks">Audiobooks</option>
+                    </select>
+                </label>
+                <label>Search title or creator
+                    <input id="search" type="search">
+                </label>
+                <button id="refresh" type="button">Refresh</button>
+            </section>
+            <section>
+                <h2>Items <span id="count"></span></h2>
+                <div id="items" class="cards"></div>
+            </section>
+            <section>
+                <h2 id="form-title">Add item</h2>
+                <form id="media-form">
+                    <fieldset class="fields">
+                        <legend>General information</legend>
+                        <label>Title
+                            <input id="title" maxlength="255" required>
+                        </label>
+                        <label>Release year
+                            <input id="release_year" type="number" min="1" max="9999" step="1">
+                        </label>
+                        <label>Genre
+                            <input id="genre" maxlength="100">
+                        </label>
+                        <label>Format
+                            <input id="format" maxlength="50" placeholder="DVD, FLAC, M4B, hardcover...">
+                        </label>
+                        <label>Ownership
+                            <select id="ownership">
+                                <option value="physical">Physical</option>
+                                <option value="digital">Digital</option>
+                                <option value="both">Both</option>
+                            </select>
+                        </label>
+                        <label class="checkbox">
+                            <input id="digitised" type="checkbox"> Digitised
+                        </label>
+                        <label>Cover path (relative to covers folder)
+                            <input id="cover_image" maxlength="255" placeholder="books/hobbit.jpg">
+                        </label>
+                        <label>Notes
+                            <textarea id="notes" maxlength="10000" rows="3"></textarea>
+                        </label>
+                    </fieldset>
+                    <fieldset id="written-fields" class="fields">
+                        <legend>Book / audiobook information</legend>
+                        <label>Author <input id="author" maxlength="255"></label>
+                        <label>Publisher <input id="publisher" maxlength="255"></label>
+                        <label>ISBN <input id="isbn" maxlength="13"></label>
+                    </fieldset>
+                    <fieldset id="language-fields" class="fields">
+                        <legend>Language</legend>
+                        <label>Language <input id="language" maxlength="50"></label>
+                    </fieldset>
+                    <fieldset id="book-fields" class="fields">
+                        <legend>Book details</legend>
+                        <label>Pages
+                            <input id="pages" type="number" min="0" max="4294967295" step="1">
+                        </label>
+                    </fieldset>
+                    <fieldset id="barcode-fields" class="fields" hidden disabled>
+                        <legend>Disc identification</legend>
+                        <label>Barcode <input id="barcode" maxlength="14"></label>
+                    </fieldset>
+                    <fieldset id="dvd-fields" class="fields" hidden disabled>
+                        <legend>DVD / Blu-ray details</legend>
+                        <label>Director <input id="director" maxlength="255"></label>
+                        <label>Studio <input id="studio" maxlength="255"></label>
+                        <label>Type
+                            <select id="media_type">
+                                <option value="">Unknown</option>
+                                <option value="movie">Movie</option>
+                                <option value="series">Series</option>
+                                <option value="documentary">Documentary</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </label>
+                        <label>Runtime (minutes)
+                            <input id="runtime_minutes" type="number" min="0" max="4294967295" step="1">
+                        </label>
+                    </fieldset>
+                    <fieldset id="cd-fields" class="fields" hidden disabled>
+                        <legend>CD details</legend>
+                        <label>Artist <input id="artist" maxlength="255"></label>
+                        <label>Record label <input id="record_label" maxlength="255"></label>
+                        <label>Track count
+                            <input id="track_count" type="number" min="0" max="65535" step="1">
+                        </label>
+                        <label>Disc count
+                            <input id="disc_count" type="number" min="0" max="65535" step="1" value="1">
+                        </label>
+                    </fieldset>
+                    <fieldset id="duration-fields" class="fields" hidden disabled>
+                        <legend>Audio duration</legend>
+                        <label>Duration (seconds)
+                            <input id="duration_seconds" type="number" min="0" max="4294967295" step="1">
+                        </label>
+                    </fieldset>
+                    <fieldset id="audiobook-fields" class="fields" hidden disabled>
+                        <legend>Audiobook details</legend>
+                        <label>Narrator <input id="narrator" maxlength="255"></label>
+                        <label>Chapter count
+                            <input id="chapter_count" type="number" min="0" max="65535" step="1">
+                        </label>
+                        <label>Abridged
+                            <select id="abridged">
+                                <option value="">Unknown</option>
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </label>
+                    </fieldset>
+                    <div class="actions">
+                        <button id="save" type="submit">Add item</button>
+                        <button id="cancel" type="button">Clear form</button>
+                    </div>
+                </form>
+            </section>
+        </fieldset>
+    </main>
+</body>
+</html>

@@ -25,3 +25,5 @@ media-catalogue/backend/.env
 media-catalogue/backend/node_modules/
 media-catalogue/backend/dist/
 node_modules
+media-catalogue/frontend/node_modules/
+media-catalogue/frontend/dist/
