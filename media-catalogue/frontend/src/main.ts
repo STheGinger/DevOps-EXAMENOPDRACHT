@@ -57,7 +57,11 @@ function showFields(): void {
     showGroup("cd-fields", category === "cds");
     showGroup("duration-fields", category === "cds" || category === "audiobooks");
     showGroup("audiobook-fields", category === "audiobooks");
-    field("cover_image").setAttribute("placeholder", category + "/cover.jpg");
+    if (category === "books" || category === "audiobooks") {
+        field("cover_image").setAttribute("placeholder", category + "/9780261102217.jpg");
+    } else {
+        field("cover_image").setAttribute("placeholder", category + "/4006381333931.jpg");
+    }
 }
 
 function updateMenu(): void {
@@ -299,7 +303,7 @@ async function saveItem(event: Event): Promise<void> {
         return;
     }
     if (item.cover_image && coverUrl(item.cover_image) === null) {
-        status.innerText = "Use a cover path such as " + category + "/cover.jpg.";
+        status.innerText = "Enter a relative cover path using the edition's ISBN or EAN, including the image extension.";
         return;
     }
     let url: string = apiUrl();

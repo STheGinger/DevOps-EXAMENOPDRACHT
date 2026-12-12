@@ -113,6 +113,25 @@ services:
         networks:
             - catalogue-internal
 
+    media-catalogue:
+        build: ./media-catalogue
+        restart: unless-stopped
+        depends_on:
+            - media-catalogue-db
+        environment:
+            CATALOGUE_ORIGIN: "https://devops-s168011.tail2ce259.ts.net"
+        secrets:
+            - mysql_password
+        volumes:
+            - ./media-catalogue/uploads/covers:/app/uploads/covers:ro
+        networks:
+            - default
+            - catalogue-internal
+        ports:
+            - "127.0.0.1:13000:3000"
+        labels:
+            - "traefik.enable=false"
+
 networks:
     default:
         driver: bridge

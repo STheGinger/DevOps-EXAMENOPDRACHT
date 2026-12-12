@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+backend/database.ts
+backend/database.example.ts
+secrets/
+uploads/
+database/
+.git
