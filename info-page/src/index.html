@@ -100,7 +100,7 @@
                                        │                                 ▼
                                        ├── Jellyfin                 Infopagina
                                        ├── Navidrome
-                                       ├── Applicatie 3
+                                       ├── Audiobookshelf
                                        └── Applicatie 4
             </pre>
         </section>
@@ -144,7 +144,7 @@
                 De identificatie en authenticatie voor de applicaties gebeurt op verschillende manieren.
                 Authelia wordt gebruikt voor mijn eigen applicatie te beveiligen (Nog niet geïmplementeerd).
                 Dit gebeurd aan de hand van ForwardAuth.
-                Voor Jellyfin en Navidrome verkies ik de authenticatie methode van de diensten zelf.
+                Voor Jellyfin, Navidrome en Audiobookshelf verkies ik de authenticatie methode van de diensten zelf.
                 Deze keuze is gemaakt zodat andere clients die de applicatie gebruiken, zoals een gsm of tablet, nog steeds toegang kunnen verkrijgen tot Jellyfin.
                 De info-pagina blijft publiek toegankelijk
             <p>
@@ -325,6 +325,39 @@
                             De bestandsstructuur voor albums is: <code class="code-inline">./navidrome/music/[ARTIST]/[ALBUM]</code>
                         </li>
                         <li>Audiobestanden worden enkel toegankelijk gesteld met read-only toegang.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2 class="service-name">Audiobookshelf</h2>
+                    <h3 class="service-subtitle">Algemeen doel</h3>
+                    <p>
+                        Net zoals Navidrome is Audiobookshelf een self-hosted audio streamingdienst.
+                        Het verschil met Navirdrome is dat Audiobookshelf focust op audioboeken en podcasts.
+                        Dit betekent Audiobookshelf je vooruitgang in een audioboek bijhoudt. Zo moet je niet constant zitten zoeken naar het juiste hoofdstuk.
+                        Deze vooruitgang wordt ook gesynchroniseerd tussen verschillende apparaten.
+                    </p>
+                    <h3 class="service-subtitle">Motivatie</h3>
+                    <p>
+                        Als nerd die enorm graag leest, en veel tijd spendeert in andere werelden, is dit in mijn ogen de perfecte oplossing om audioboeken te beheren.
+                        Zo ben ik niet meer afhankelijk van het eco-systeem van Audible, en kan ik van luisterverhalen blijven genieten zonder elke keer te zitten zoeken waar ik gebleven was.
+                    </p>
+                    <h3 class="service-subtitle">Technische opmerkingen</h3>
+                    <ul>
+                        <li>Publiek bereikbaar via <code class="code-inline">/audiobookshelf/</code>.</li>
+                        <li>De gebruikte docker-image is: <code class="code-inline">ghcr.io/advplyr/audiobookshelf:2.38.0</code>.</li>
+                        <li>De Gebruikte interne poort is: <code class="code-inline">80</code>.</li>
+                        <li>Voor de opslag van persisitente gegevens gebruikt Audiobookshelf SQLite.</li>
+                        <li>Audiobookshelf voorziet zelf de nodige authenticatie voor gebruikers te verifiëeren.</li>
+                        <li>Configuraties worden opgeslagen onder <code class="code-inline">./audiobookshelf/config</code>.</li>
+                        <li>De metadata wordt opgeslagen onder <code class="code-inline">./audiobookshelf/metadata</code>.</li>
+                        <li>
+                            Alle <code class="code-inline">.m4b</code> audioboek bestanden worden opgeslagen onder <code class="code-inline">./audiobookshelf/audiobooks</code>.
+                            De audioboeken worden daarna verder onderverdeeld volgens auteur en serie.
+                            Elk audioboek krijgt zijn eigen folder, zoals beschreven staat in de documentatie van Audiobookshelf.
+                        </li>
+                        <li>Audibookshelf krijgt enkel read-only toestemming op de audiobookbestanden.</li>
+                        <li>WebSocker verloopt via Traefik.</li>
                     </ul>
                 </div>
         </section>
