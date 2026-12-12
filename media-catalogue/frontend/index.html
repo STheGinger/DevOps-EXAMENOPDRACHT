@@ -12,31 +12,20 @@
         <p>My personal media collection</p>
     </header>
     <main>
-        <p id="status" role="status">Loading catalogue...</p>
         <fieldset id="workspace">
-            <legend>Collection</legend>
-            <section class="toolbar">
-                <label>Media type
-                    <select id="category">
-                        <option value="books">Books</option>
-                        <option value="dvds">DVDs &amp; Blu-rays</option>
-                        <option value="cds">CDs</option>
-                        <option value="audiobooks">Audiobooks</option>
-                    </select>
-                </label>
-                <label>Search title or creator
-                    <input id="search" type="search">
-                </label>
-                <button id="refresh" type="button">Refresh</button>
-            </section>
-            <section>
-                <h2>Items <span id="count"></span></h2>
-                <div id="items" class="cards"></div>
-            </section>
-            <section>
+            <legend>Media type</legend>
+            <nav class="category-menu" aria-label="Media categories">
+                <button class="category-button active" type="button" value="books" aria-pressed="true">Books</button>
+                <button class="category-button" type="button" value="cds" aria-pressed="false">CDs</button>
+                <button class="category-button" type="button" value="dvds" aria-pressed="false">DVDs &amp; Blu-rays</button>
+                <button class="category-button" type="button" value="audiobooks" aria-pressed="false">Audiobooks</button>
+            </nav>
+            <p id="status" role="status">Loading catalogue...</p>
+            <section class="panel form-panel">
                 <h2 id="form-title">Add item</h2>
+                <p class="hint">Enter the details of an item in your collection. Only the title and ownership are required.</p>
                 <form id="media-form">
-                    <fieldset class="fields">
+                    <fieldset class="fields general-fields">
                         <legend>General information</legend>
                         <label>Title
                             <input id="title" maxlength="255" required>
@@ -63,7 +52,7 @@
                         <label>Cover path (relative to covers folder)
                             <input id="cover_image" maxlength="255" placeholder="books/hobbit.jpg">
                         </label>
-                        <label>Notes
+                        <label class="wide">Notes
                             <textarea id="notes" maxlength="10000" rows="3"></textarea>
                         </label>
                     </fieldset>
@@ -140,6 +129,18 @@
                         <button id="cancel" type="button">Clear form</button>
                     </div>
                 </form>
+            </section>
+            <section class="panel collection-panel">
+                <div class="collection-heading">
+                    <h2><span id="collection-title">Books</span> <span id="count"></span></h2>
+                    <div class="toolbar">
+                        <label>Search title or creator
+                            <input id="search" type="search" placeholder="Search collection...">
+                        </label>
+                        <button id="refresh" type="button">Refresh</button>
+                    </div>
+                </div>
+                <div id="items" class="cards"></div>
             </section>
         </fieldset>
     </main>

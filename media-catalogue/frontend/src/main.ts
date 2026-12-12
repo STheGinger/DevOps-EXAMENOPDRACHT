@@ -1,7 +1,8 @@
 import "./style.css";
 import type { Category, CatalogueItem } from "./interfaces";
 
-const categorySelect: HTMLSelectElement = document.querySelector("#category")!;
+const categoryButtons: NodeListOf<HTMLButtonElement> = document.querySelectorAll(".category-button");
+const collectionTitle: HTMLElement = document.querySelector("#collection-title")!;
 const search: HTMLInputElement = document.querySelector("#search")!;
 const workspace: HTMLFieldSetElement = document.querySelector("#workspace")!;
 const form: HTMLFormElement = document.querySelector("#media-form")!;
@@ -57,6 +58,19 @@ function showFields(): void {
     showGroup("duration-fields", category === "cds" || category === "audiobooks");
     showGroup("audiobook-fields", category === "audiobooks");
     field("cover_image").setAttribute("placeholder", category + "/cover.jpg");
+}
+
+function updateMenu(): void {
+    categoryButtons.forEach(button => {
+        if (button.value === category) {
+            button.classList.add("active");
+            button.setAttribute("aria-pressed", "true");
+            collectionTitle.innerText = button.innerText;
+        } else {
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+        }
+    });
 }
 
 function resetForm(): void {
@@ -341,16 +355,23 @@ async function deleteItem(item: CatalogueItem): Promise<void> {
     }
 }
 
-categorySelect.addEventListener("change", () => {
-    category = categorySelect.value as Category;
-    search.value = "";
-    resetForm();
-    loadItems();
+categoryButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        if (workspace.disabled || button.value === category) {
+            return;
+        }
+        category = button.value as Category;
+        search.value = "";
+        updateMenu();
+        resetForm();
+        loadItems();
+    });
 });
 search.addEventListener("input", renderItems);
 refreshButton.addEventListener("click", () => loadItems());
 cancelButton.addEventListener("click", resetForm);
 form.addEventListener("submit", saveItem);
 
+updateMenu();
 resetForm();
 loadItems();
