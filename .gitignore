@@ -16,3 +16,9 @@ navidrome/music/
 audiobookshelf/config/
 audiobookshelf/metadata/
 audiobookshelf/audiobooks/
+
+# Media Catalogue
+media-catalogue/secrets/
+node_modules
+.env
+
