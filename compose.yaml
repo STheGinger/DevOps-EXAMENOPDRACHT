@@ -127,10 +127,14 @@ services:
         networks:
             - default
             - catalogue-internal
-        ports:
-            - "127.0.0.1:13000:3000"
         labels:
-            - "traefik.enable=false"
+            - "traefik.enable=true"
+            - "traefik.http.routers.media-catalogue.rule=Host(`devops-s168011.tail2ce259.ts.net`) && (Path(`/catalogue`) || PathPrefix(`/catalogue/`))"
+            - "traefik.http.routers.media-catalogue.entrypoints=web"
+            - "traefik.http.routers.media-catalogue.middlewares=https-headers@docker,authelia@docker"
+            - "traefik.http.routers.media-catalogue.service=media-catalogue"
+            - "traefik.http.services.media-catalogue.loadbalancer.server.port=3000"
+            - "traefik.docker.network=devops-examenopdracht_default"
 
 networks:
     default:
