@@ -124,6 +124,7 @@ services:
             - mysql_password
         volumes:
             - ./media-catalogue/uploads/covers:/app/uploads/covers:ro
+            - ./media-catalogue/secrets/mysql_ca.pem:/run/secrets/mysql_ca.pem:ro
         networks:
             - default
             - catalogue-internal
