@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-PROJECT="/home/s168011/repos/DevOps-EXAMENOPDRACHT"
+PROJECT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 MOUNT="/mnt/backup"
 BACKUP="$MOUNT/devops"
 UUID="5a3010c3-9678-469e-ab00-4617ec6a9e61"
@@ -34,8 +34,21 @@ if [[ "$(findmnt -rn -M "$MOUNT" -t ext4 -o UUID)" != "$UUID" ]]; then
     log "ERROR: Expected external drive is not mounted. Aborting." >&2
     exit 1
 fi
+# Refuse to mirror an incomplete checkout or a symlinked destination.
+for dir in authelia/data authelia/secrets jellyfin/config jellyfin/media \
+    navidrome/data navidrome/music audiobookshelf/config audiobookshelf/metadata \
+    audiobookshelf/audiobooks media-catalogue/uploads/covers media-catalogue/secrets; do
+    [[ -d $dir && ! -L $dir ]] || { log "Missing directory: $dir" >&2; exit 1; }
+done
+for file in authelia/users_database.yml authelia/secrets/{jwt_secret,session_secret,storage_encryption_key} \
+    media-catalogue/secrets/{mysql_password,mysql_root_password,mysql_ca.pem}; do
+    [[ -s $file ]] || { log "Missing credential or CA: $file" >&2; exit 1; }
+done
+docker compose config --quiet
+[[ ! -L $BACKUP && ! -L $BACKUP/project ]] || { log "Unsafe backup path" >&2; exit 1; }
 install -d -m 700 "$BACKUP"
 mkdir -p "$BACKUP/project"
+date --iso-8601=seconds > "$BACKUP/backup-in-progress.txt"
 df -h "$MOUNT"
 
 # Discover SQLite databases across the project, excluding generated files.
@@ -52,12 +65,23 @@ if [[ ! -s "$BACKUP/sqlite-files.tmp" ]]; then
     exit 1
 fi
 tr '\0' '\n' < "$BACKUP/sqlite-files.tmp"
+# All four applications should have initialized databases on this server.
+for dir in authelia/data jellyfin/config navidrome/data audiobookshelf/config; do
+    if [[ -z $(find "$dir" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print -quit) ]]; then
+        log "ERROR: No SQLite database in $dir. Refusing to mirror an incomplete installation." >&2
+        exit 1
+    fi
+done
 
 # 1. Media, configuration, secrets and source files.
 log "PHASE 1/3: Backing up files..."
 rsync -avhH --numeric-ids \
     --info=progress2,flist2 --stats \
     --partial-dir=.rsync-partial --no-whole-file \
+    --delete-delay --delete-excluded \
+    --filter='P *.db' --filter='P *.sqlite' --filter='P *.sqlite3' \
+    --filter='P .rsync-partial/' \
+    --exclude='.rsync-partial/' \
     --exclude='.git/' \
     --exclude='node_modules/' \
     --exclude='/jellyfin/cache/' \
@@ -109,6 +133,33 @@ mv -f "$BACKUP/mysql.sql.tmp" "$BACKUP/mysql.sql"
 log "MySQL dump completed."
 du -h "$BACKUP/mysql.sql"
 
+# SQLite files were protected from rsync deletion so their previous valid
+# copies survive until .backup succeeds. Remove copies of deleted databases now.
+log "Removing obsolete database copies and interrupted transfer remnants..."
+find "$BACKUP/project" -type d -name .rsync-partial -prune -o \
+    -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) \
+    -print0 > "$BACKUP/stale-check.tmp"
+while IFS= read -r -d '' DEST; do
+    REL=${DEST#"$BACKUP/project/"}
+    if [[ ! -f $REL ]]; then
+        log "Removing obsolete backup: $REL"
+        rm -f -- "$DEST" "$DEST-wal" "$DEST-shm" "$DEST-journal"
+    fi
+done < "$BACKUP/stale-check.tmp"
+rm -f -- "$BACKUP/stale-check.tmp"
+find "$BACKUP/project" -type d -name .rsync-partial -prune -exec rm -rf -- {} +
+# Remove only empty destination directories that no longer exist in the source.
+find "$BACKUP/project" -depth -mindepth 1 -type d -empty -print0 > "$BACKUP/stale-dirs.tmp"
+while IFS= read -r -d '' DEST; do
+    REL=${DEST#"$BACKUP/project/"}
+    if [[ ! -e $REL && ! -L $REL ]]; then
+        rmdir -- "$DEST"
+    fi
+done < "$BACKUP/stale-dirs.tmp"
+rm -f -- "$BACKUP/stale-dirs.tmp"
+# Retire the obsolete cold-volume archive from the earlier script, if present.
+rm -f -- "$BACKUP/mysql.tar" "$BACKUP/mysql.tar.tmp"
+
 # Final status. Record success only after all three phases completed.
 log "Container status:"
 docker compose ps
@@ -117,4 +168,5 @@ df -h "$MOUNT"
 date --iso-8601=seconds > "$BACKUP/last-success.txt.tmp"
 mv -f "$BACKUP/last-success.txt.tmp" "$BACKUP/last-success.txt"
 sync -f "$BACKUP"
+rm -f -- "$BACKUP/backup-in-progress.txt"
 log "BACKUP COMPLETED SUCCESSFULLY"
