@@ -57,7 +57,7 @@ services:
             - ./jellyfin/media:/media:ro
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.jellyfin.rule=Path(`/jellyfin`) || PathPrefix(`/jellyfin/`)"
+            - "traefik.http.routers.jellyfin.rule=Path(`/movies`) || PathPrefix(`/movies/`)"
             - "traefik.http.routers.jellyfin.entrypoints=web"
             - "traefik.http.routers.jellyfin.middlewares=https-headers@docker"
             - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
@@ -94,7 +94,11 @@ services:
             - "traefik.http.routers.audiobookshelf.entrypoints=web"
             - "traefik.http.routers.audiobookshelf.middlewares=https-headers@docker"
             - "traefik.http.services.audiobookshelf.loadbalancer.server.port=80"
-
+            - "traefik.http.routers.audiobooks-redirect.rule=Path(`/audiobooks`) || Path(`/audiobooks/`)"
+            - "traefik.http.routers.audiobooks-redirect.entrypoints=web"
+            - "traefik.http.routers.audiobooks-redirect.middlewares=audiobooks-redirect"
+            - "traefik.http.middlewares.audiobooks-redirect.redirectregex.regex=^https?://[^/]+/audiobooks/?(.*)$$"
+            - "traefik.http.middlewares.audiobooks-redirect.redirectregex.replacement=https://devops-s168011.tail2ce259.ts.net/audiobookshelf/$${1}"
     media-catalogue-db:
         image: mysql:8.4
         restart: unless-stopped
