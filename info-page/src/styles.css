@@ -1,9 +1,9 @@
-/* FONT IMPORTS: DM Sans & JetBrains Mono  */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000");
+/* FONT IMPORTS: DM Sans & JetBrains Mono */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap");
 
 :root {
-    /* COLORPALETTE */
+    /* Original dark colour palette */
     --background: #181A1B;
     --surface: #222526;
     --text: #E4E6EB;
@@ -12,90 +12,349 @@
     --accent: #82AAFF;
     --border: #34383C;
     --code-bg: #111314;
+    --content-width: 1060px;
+    --page-padding: clamp(1rem, 3vw, 2rem);
+    color-scheme: dark;
 }
+
+/* GENERAL */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: 1.5rem;
+}
+
 body {
+    margin: 0;
     background-color: var(--background);
     color: var(--text);
-    font-family: "DM Sans";
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
 }
 
-/* HEADER */
+a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+}
+
+a:hover {
+    color: var(--heading);
+}
+
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* HEADER: title and author on the first row, navigation below */
 header {
-    width: 60%;
+    width: calc(100% - 2 * var(--page-padding));
+    max-width: var(--content-width);
     margin: 0 auto;
-    display: flex;
+    padding: 1.6rem 0 1.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-}
-.header-p {
-    margin-right: 5rem;
-    display: inline-block
-}
-.header-nav {
-    display: inline-block;
-}
-.header-nav-button {
-    padding: 0.5rem 1rem;
-    margin-right: 1rem;
-    background-color: var(--surface);
-    border-radius: 25px;
-    text-decoration: none;
-    color: var(--text);
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
 }
 
-/* BODY */
-#hardware-specs {
-    width: 100%;
-    border-collapse: collapse;
+.header-p {
+    margin: 0;
+    overflow-wrap: anywhere;
 }
-#hardware-specs,
-#hardware-specs th,
-#hardware-specs td {
+
+header > .header-p:first-child {
+    color: var(--heading);
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+header > .header-p:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-align: right;
+}
+
+.header-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.header-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
     border: 1px solid var(--border);
-}
-#hardware-specs td {
-    padding: 0.1rem 0.5rem;
-}
-.sidenote {
-    font-size: 8pt;
-}
-main {
-    width: 60%;
-    margin: 0 auto;
-}
-.code {
-    padding: 0.5rem 0.8rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background-color: var(--code-bg);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 11pt;
-}
-.code-inline {
-    display: inline-block;
-    padding: 0.2rem 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background-color: var(--code-bg);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10pt;
-}
-.architecture {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.5rem;
-    font-variant-ligatures: none;
-    line-height: 1.5;
-}
-.card {
-    padding: 0.5rem 0.8rem;
-    background-color: var(--surface);
     border-radius: 25px;
-    margin: 0 0 1.5rem 0
+    background-color: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
 }
+
+.header-nav-button:hover,
+.header-nav-button:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* MAIN CONTENT */
+main {
+    width: calc(100% - 2 * var(--page-padding));
+    max-width: var(--content-width);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 0 0 3rem;
+    overflow-wrap: break-word;
+}
+
+section {
+    padding: clamp(1.75rem, 4vw, 3rem) 0;
+}
+
+section + section {
+    border-top: 1px solid var(--border);
+}
+
+h1, h2, h3 {
+    color: var(--heading);
+    line-height: 1.3;
+    overflow-wrap: break-word;
+}
+
+h1 {
+    margin: 0 0 1.4rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 2px solid var(--border);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    letter-spacing: -0.035em;
+}
+
 h2 {
-    margin: 0.1rem 0 0.5rem 0
+    margin: 1.75rem 0 0.65rem;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    letter-spacing: -0.015em;
 }
+
 h3 {
-    margin: 0 0 0.3rem 0
+    margin: 1.15rem 0 0.4rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+}
+
+p {
+    margin: 0 0 1rem;
+}
+
+ul, ol {
+    margin: 0.65rem 0 1rem;
+    padding-left: 1.5rem;
+}
+
+li + li {
+    margin-top: 0.35rem;
+}
+
+li::marker {
+    color: var(--accent);
+}
+
+.sidenote {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+
+/* TABLES: wrap long URLs instead of widening the page */
+table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 1.1rem 0;
+    font-size: 0.95rem;
+}
+
+th, td {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+th {
+    color: var(--heading);
+    background-color: var(--surface);
+    font-weight: 700;
+}
+
+tr:nth-child(even) td {
+    background-color: rgba(255, 255, 255, 0.018);
+}
+
+#hardware-specs th:first-child,
+#services-table th:first-child {
+    width: 29%;
+}
+
+/* SERVICE CARDS */
+.card {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.65rem);
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background-color: var(--surface);
+}
+
+.card .service-name {
+    margin: 0 0 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+    font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+}
+
+.card .service-subtitle {
+    color: var(--heading);
+}
+
+.card > :last-child,
+section > :last-child {
+    margin-bottom: 0;
+}
+
+/* CODE AND ARCHITECTURE */
+.code, .code-inline {
+    border: 1px solid var(--border);
+    background-color: var(--code-bg);
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    font-variant-ligatures: none;
+}
+
+.code {
+    max-width: 100%;
+    padding: 0.9rem 1rem;
+    margin: 1rem 0;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    tab-size: 4;
+}
+
+/* Keep commands and diagrams aligned; scroll inside the block if needed. */
+pre.code {
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+/* Some command blocks are paragraphs containing <br> elements. */
+p.code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.code-inline {
+    display: inline;
+    padding: 0.12em 0.3em;
+    border-radius: 5px;
+    font-size: 0.86em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.architecture {
+    padding: 1rem;
+    line-height: 1.5;
+    font-size: 0.8rem;
+}
+
+img, svg, video {
+    max-width: 100%;
+    height: auto;
+}
+
+/* TABLETS AND PHONES */
+@media (max-width: 700px) {
+    header {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+        padding-top: 1.15rem;
+    }
+
+    header > .header-p:first-child {
+        text-align: center;
+    }
+
+    header > .header-p:last-child {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: center;
+    }
+
+    .header-nav {
+        justify-content: center;
+        gap: 0.45rem;
+    }
+
+    .header-nav-button {
+        padding: 0.5rem 0.8rem;
+    }
+
+    th, td {
+        padding: 0.55rem 0.65rem;
+    }
+
+    #hardware-specs th:first-child,
+    #services-table th:first-child {
+        width: 34%;
+    }
+}
+
+@media (max-width: 420px) {
+    body {
+        line-height: 1.65;
+    }
+
+    .header-nav-button {
+        font-size: 0.85rem;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    table {
+        font-size: 0.875rem;
+    }
+
+    th, td {
+        padding: 0.5rem;
+    }
+
+    ul, ol {
+        padding-left: 1.15rem;
+    }
+
+    .code {
+        padding: 0.75rem;
+        font-size: 0.8rem;
+    }
 }

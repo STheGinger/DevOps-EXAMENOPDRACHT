@@ -16,6 +16,7 @@
             <a href="#deployment" class="header-nav-button">Deployment</a>
             <a href="#backups" class="header-nav-button">Back-ups</a>
         </nav>
+        <p class="header-p">Simon Vanderstraete Reel - S168011</p>
     </header>
 
     <main>
@@ -30,13 +31,13 @@
                 De gebruikte diensten, verschillende configuraties en opgebouwde infrastructuur wordt in dit document besproken.
                 In dit hoofdstuk focussen we vooral op de basisinfrastructuur waarop de verschillende diensten geïmplementeerd worden.
             </p>
-            <p class="sidenote">*Bepaalde delen van dit document zijn uitgeschreven met behulp van AI. Het gebruikte model is GPT-6.2 van OpenAI. Voor een volledige lijst, zie het hoofdstuk "AI-verantwoording"</p>
+            <p class="sidenote">*Bepaalde delen van dit document zijn uitgeschreven met behulp van AI.</p>
             <h2>Hardware</h2>
             <p>
                 De keuze van hardware was redelijk simpel. 
-                Vaak als er iemand in mijn familie een nieuwe laptop, gsm, tablet of dergelijke aankoopt, krijg ik de vraag of ik het oudere apparaat nog kan gebruiken.
-                Dit heeft ervoor gezorgd dat ik over de jaren een mis-match van allerlei soorten apparatuur thuis heb verzameld, waaronder verschillende oudere laptops.
-                Sommige worden uiteen gehaald, terwijl anderen hergebruikt worden voor verschillende soorten experimenten voor allerlei soorten doeleinden.
+                Vaak als er iemand in mijn familie een nieuwe laptop, gsm, tablet of dergelijke aankoopt, krijg ik de vraag of ik het oude apparaat nog kan gebruiken.
+                Dit heeft ervoor gezorgd dat ik over de jaren heen een mis-match van allerlei soorten apparatuur thuis heb verzameld, waaronder verschillende oudere laptops.
+                Sommige worden uiteen gehaald, terwijl anderen hergebruikt worden voor verschillende soorten experimenten.
                 Één van deze laptops is een Lenovo G50-70.
                 Hoewel dit een zwak apparaat is vergeleken met hedendaagse vereisten, is deze laptop meer dan geschikt voor deze opdracht.
                 De exacte specificaties staan hieronder uitgeschreven. 
@@ -75,21 +76,52 @@
             <h2>Het Besturingssysteem</h2>
             <p>
                 Helaas is Windows 8 niet echt geschikt voor servertoepassingen te draaien.
-                Daarom is het gekozen besturingssysteem Ubuntu Server 26.04 LTS, ookwel gekend als "Resolute Raccoon".
-                De redenen dat ik voor Resolute Raccoon heb gekozen is voornamelijk wegens voorgaande kennis.
-                Daarnaast werd tijdens Linux Services dat in het eerste jaar van de opleiding Cybersecurity & Cloud gegeven wordt, Ubuntu Server ook verkozen als besturingssysteem.
+                Daarom heb ik gekozen voor Ubuntu Server 26.04 LTS, ookwel gekend als "Resolute Raccoon".
+                De redenen hiervoor is voornamelijk voorkennis.
+                Tijdens projecten die ik heb uitgewerkt heb ik al oudere versies van Ubuntu Server gebruikt.
+                Daarnaast werd tijdens Linux Services, dat in het eerste jaar van de opleiding Cybersecurity & Cloud gegeven wordt, Ubuntu Server ook verkozen als besturingssysteem.
                 Daarom leek het mij ook verstandig om dit OS te gebruiken, in tegenstelling tot nog een ander besturingssysteem te leren kennen.
             </p>
             <h2>Algemene Werking</h2>
             <p>
-                Op deze Ubuntu Server draaien verschillende Docker containers. Één voor elke service die draait. 
-                De HTTPS-requests worden behandeld door een Tailscale Funnel, die de verzoeken doorstuurt daan Traefik.
-                Wanneer deze verzoeken aankomen zal Traefik, de lokale reverse-proxy, het verzoek doorsturen naar de juiste container. 
+                Op deze Ubuntu Server draaien vijf verschillende Docker containers.
+                Één voor elke webapplicatie die draait. 
+                Deze applicaties zijn te bereiken via de volgende links:
+            </p>
+            <table id="services-table">
+                <tr>
+                    <th>Dienst</th>
+                    <th>URL</th>
+                </tr>
+                <tr>
+                    <td>Info pagina</td>
+                    <td><a href="https://devops-s168011.tail2ce259.ts.net/" target="_blank">https://devops-s168011.tail2ce259.ts.net/</a></td>
+                </tr>
+                <tr>
+                    <td>Jellyfin</td>
+                    <td><a href="https://devops-s168011.tail2ce259.ts.net/movies/" target="_blank">https://devops-s168011.tail2ce259.ts.net/movies/</a></td>
+                </tr>
+                <tr>
+                    <td>Navidrome</td>
+                    <td><a href="https://devops-s168011.tail2ce259.ts.net/music/" target="_blank">https://devops-s168011.tail2ce259.ts.net/music/</a></td>
+                </tr>
+                <tr>
+                    <td>Audiobookshelf</td>
+                    <td><a href="https://devops-s168011.tail2ce259.ts.net/audiobooks/" target="_blank">https://devops-s168011.tail2ce259.ts.net/audiobooks/</a></td>
+                </tr>
+                <tr>
+                    <td>Media Catalogue</td>
+                    <td><a href="https://devops-s168011.tail2ce259.ts.net/catalogue/" target="_blank">https://devops-s168011.tail2ce259.ts.net/catalogue/</a></td>
+                </tr>
+            </table>
+            <p>
+                De HTTPS-requests worden behandeld door een Tailscale Funnel, die de verzoeken doorstuurt naar Traefik, de lokale reverse-proxy.
+                Wanneer er een verzoek aankomt zal Traefik dit onmiddelijk doorsturen naar de juiste container.
                 Het bepaalt welke container er moet aangesproken worden op basis van de URL die de gebruiker gebruikt.
                 Indien nodig, zal Traefik eerst een verbinding maken met Authelia om de gebruiker te identificeren en authenticeren.
-                Als deze authenticatie gelukt is, dan zal de gebruiker toegang verkrijgen tot zijn toepassingen.
+                Als deze authenticatie succesvol is, zal de gebruiker toegang verkrijgen tot de web-applicaties.
             </p>
-            <!-- Gemaakt met behulp van AI. Te vervangen door image. -->
+            <!-- Gemaakt met behulp van AI.-->
             <pre class="code architecture">
             Publieke verbinding --> Tailscale Funnel --> Traefik (Reverse Proxy)
                                                                          │
@@ -101,7 +133,7 @@
                                        ├── Jellyfin                 Infopagina
                                        ├── Navidrome
                                        ├── Audiobookshelf
-                                       └── Applicatie 4
+                                       └── Media-catalogue
             </pre>
         </section>
 
@@ -110,28 +142,24 @@
             <h1>Beveiliging</h1>
             <h2 class="service-name">Firewall configuratie</h2>
             <p>
-                Om de firewall configuratie in te stellen, heb ik gebruik gemaakt van Uncomplicated Firewall (UFW).
-                Al het inkomend verkeer wordt standaard geblokeerd, terwijl uitgaande verbindingen worden toegestaan.
-                Op deze firewallregels zijn een paar uitzonderingen gemaakt, onder andere voor SSH-verkeer.
-                De server is ingesteld om enkel SSH-verkeer dat via de Tailscale-netwerkinterface (tailscale0) verloopt toe te laten.
-                Deze uitzondering zorgt ervoor dat de server vanop afstand beheerd kan worden, over het privé VPN-netwerk.
-                Tailscale gebruikt ook zijn eigen network access policies.
-                Daarbuiten is er nog het gevaar dat Docker zijn eigen firewall gebruikt.
-                Dit betekent dat draaiende Docker containers mogelijks niet onderhevig zijn aan de UFW regels.
-                Onderlinge communicatie tussen de containers verloopt dan ook via het intern Docker netwerk.
+                Het apparaat waarop de server draait, wordt beschremd door de Uncomplicated Firewall (UFW).
+                Deze zorgt ervoor dat al het inkomend verkeer standaard geblokkeerd wordt, terwijl uitgaande verbindingen worden toegestaan.
+                Hierop wordt één uitzondering gemaakt voor Tailscale.
+                Om ervoor te zorgen dat ik vanaf overal toegang heb tot deze server, heb ik ssh-verkeer toegelaten op de logische poort van Tailscale.
+                Daarbuiten is het belangrijk om te weten dat docker zijn eigen firewall gebruikt.
+                Dit betekent dat sommige containers mogelijks niet onderhevig zijn aan de regels van UFW.
+                Om dit risico op te lossen, worden de verschillende applicatiepoorten niet gepubliceerd op de host.
+                Enkel Traefik wordt op de host beschikbaar gesteld op de lokale loopbackinterface (<span class="code-inline">127.0.0.1:8080</span>).
                 <br>
                 <br>
-                Voor de publieke bereikbaarheid van de webdiensten wordt gebruik gemaakt van Tailscale Funnel.
-                Tailscale gebruikt zijn eigen toegangsbeleid op zijn eigen (logische) netwerk-interface.
-                Dit betekent dat de regels hiervoor mogelijks niet volledig onderheven zijn aan de ingestelde firewall regels.
-                Deze dienst staat in voor het beheer van TLS-certificaten en het doorsturen van HTTPS-verzoeken naar de lokale reverse proxy.
-                Hierdoor is het niet noodzakelijk om bijkomende poorten open te stellen in de firewall.
-                <br>
-                <br>
-
+                Voor de publieke bereikbaarheid wordt gebruik gemaakt van een Tailscale Funnel.
+                Wanneer een gebruiker een verzoek stuurt naar de publieke URL, komt dit eerst terecht bij een Funnel relay server van Tailscale.
+                Deze stuurt het versleutelde verkeer dan door via een Tailscale-tunnel naar de lokale Tailscale-daemon.
+                De lokale Tailscale-daemon zal dan TLS-terminatie afhandelen en het ontsleutelde HTTP-verzoek doorsturen naar <span class="code-inline">127.0.0.1:8080</span>.
+                Deze poort wordt door Docker gekoppeld aan poort 80 van de Traefik-container, die vervolgens verantwoordelijk is voor het doorsturen van het verzoek naar de juiste container.
             </p>
             <h3 class="service-subtitle">Commando's</h3>
-            <p>De gebruikte commando's om deze regels in te stellen zijn:</p>
+            <p>De gebruikte commando's om UFW in te stellen zijn:</p>
             <p class="code">
                 sudo ufw default deny incoming <br>
                 sudo ufw default allow outgoing <br>
@@ -139,14 +167,19 @@
                 sudo ufw enable <br>
                 sudo ufw status verbose <br>
             </p>
-            <h2>Toegang tot Applicaties</h2>
+            <h2>Toegang tot de Applicaties</h2>
             <p>
-                De identificatie en authenticatie voor de applicaties gebeurt op verschillende manieren.
-                Authelia wordt gebruikt voor mijn eigen applicatie te beveiligen (Nog niet geïmplementeerd).
-                Dit gebeurd aan de hand van ForwardAuth.
-                Voor Jellyfin, Navidrome en Audiobookshelf verkies ik de authenticatie methode van de diensten zelf.
-                Deze keuze is gemaakt zodat andere clients die de applicatie gebruiken, zoals een gsm of tablet, nog steeds toegang kunnen verkrijgen tot Jellyfin.
-                De info-pagina blijft publiek toegankelijk
+                De identificatie en authenticatie voor de applicaties gebeurt op verschillende manieren, afhankelijk van de applicatie zelf.
+                De diensten Jellyfin, Navidrome en Audiobookshelf bieden zelf al authenticatie mogelijkheden aan.
+                Ik heb ervoor gekozen om deze te gebruiken.
+                Deze keuze is gemaakt omdat dit mij toelaat om applicaties mobiele apparaten die deze diensten ondersteunen te gebruiken.
+                De media-catalogus web-applicatie is zelf-geschreven en heeft dus geen ingebouwde authenticatiemodule.
+                Om deze toch te beschermen heb ik gebruik gemaakt van Authelia.
+                Wanneer een gebruiker probeert te verbinden met de website van de media-catalogus, zel traefik eerst nagaan bij Authelia of de gebruiker toegang mag krijgen.
+                Dit gebeurt via ForwardAuth.
+                Authelia zal dan nakeijken of de gebruiker over een geldige sessie beschikt en toegang geven tot de applicatie.
+                Als de gebruiker nog niet geauthenticeerd is, zal deze eerst doorgestuurd worden naar het aanmeldscherm van Authelia.
+                Na een succesvolle authenticatie krijgt de gebruiker een sessiecookie en wordt deze doorgestuurd naar de media-catalogus.
             <p>
         </section>
 
@@ -158,31 +191,32 @@
                 <h2 class="service-name">Tailscale</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
                 <p>
-                    Het doel van Tailscale in deze opdracht is tweedelig. 
-                    Enerzijds staat het toe een developer vanop afstand te verbinden met een server over een VPN-netwerk.
-                    Dit is enorm voordelig aangezien de developer geen fysieke toegang meer nodig heeft tot de machine om erop te werken.
-                    Hierdoor heb ik mijzelf in staat gesteld om vanop afstand aan de opdracht te kunnen voortwerken en kunnen testen.
-                    Anderzijds biedt de gratis versie van Tailscale een HTTPS service aan.
-                    Hierdoor wordt het mogelijk om de draaiende diensten aan te bieden over het publieke internet zonder bijkomende kost.
-                    Het nadeel hiervan is dat de domeinnaam van de website niet te kiezen is.
-                    Daarom kan de URL er raar uitzien.
+                    Het doel van Tailscale in deze opdracht is tweedelig.
+                    Eerst en vooral wordt het gebruikt om de diensten publiek toegankelijk te maken. 
+                    Dit wordt gedaan doormiddel van een Tailscale Funnel.
+                    Ook wordt Tailscale gebruikt om SSH-verbindingen te maken naar de server over een VPN-netwerk.
                 </p>
                 <h3 class="service-subtitle">Motivatie</h3>
                 <p>
-                    De reden waarom ik Tailscale over verschillende alternatieven heb gekozen is redelijk simpel.
-                    Ik kende de service namelijk al, en deze stond en staat nog steeds actief op mijn hoofd-apparaten.
-                    Vanaf mijn eerste home-lab omgeving heb ik deze toel gebruikt om op een consistente manier te verbinden met b.v. mijn RaspBerry Pi 5.
+                    Tailscale was voor mij al gekend van buiten deze opleiding.
+                    Daarom was Tailscale de interessantste oplossing voor mij om op een consistente manier te kunnen verbinden met de server.
+                    Ook biedt het de mogelijkheid om zonder bijkomende kosten een publieke domeinnaam te gebruiken.  
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2 -->
                 <ul>
-                    <!-- Mix ik & GPT-6.2 -->
-                    <li>SSH-verbinding met andere apparaten binnen hetzelfde tailnet.</li>
-                    <li>Tailscale-Funnel zorgt voor de publieke bereikbaarheid via HTTPS.</li>
-                    <li>TLS-terminatie gebeurt lokaal door Tailscale</li>
-                    <li>HTTP-verzoeken worden doorgestuurd naar <code class="code-inline">127.0.0.1:8080</code>, waarop traefik bereikbaar is.</li>
-                    <li>Er is geen port-forwarding nodig op de router.</li>
-                    <li>Draaiende diensten worden aangeboden onder de hoofd-URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net</a></li>
-                    <li>Elke dienst krijgt zijn eigen URL, vertrekkend vanuit de hoofd-URL. Zo wordt de info-pagina URL: <a href="https://devops-s168011.tail2ce259.ts.net">devops-s168011.tail2ce259.ts.net</a></li>
+                    <li>Tailscale draait rechtstreeks op de Ubuntu Server.</li>
+                    <li>SSH-verkeer wordt enkel toegelaten via de netwerkinterface <code class="code-inline">tailscale0</code></li>
+                    <li>MagicDNS en HTTPS-certificaten zijn ingeschakeld binnen het tailnet.</li>
+                    <li>De publieke bereikbaarheid wordt gerealiseerd aan de hand van Tailscale Funnel.</li>
+                    <li>Het activeren van de Funnel gebeurt met het commando <code class="code-inline">sudo tailscale funnel --bg 8080</code>.</li>
+                    <li>De parameter <code class="code-inline">--bg</code> zorgt ervoor dat de Funnel actief blijft na het afsluiten van de terminal en automatisch hervat wordt na een herstart van de server.</li>
+                    <li>De status van de Funnel kan gecontroleerd worden met <code class="code-inline">sudo tailscale funnel status</code>.</li>
+                    <li>TLS-certificaten worden automatisch aangevraagd en beheerd door Tailscale.</li>
+                    <li>Publiek HTTPS-verkeer komt binnen via poort 443.</li>
+                    <li>TLS-terminatie gebeurt lokaal door de Tailscale-daemon.</li>
+                    <li>HTTP-verzoeken worden doorgestuurd naar Traefik via <code class="code-inline">127.0.0.1:8080</code>.</li>
+                    <li>Er is geen port forwarding nodig op de fysieke router.</li>
                 </ul>
             </div>
 
@@ -191,206 +225,418 @@
                 <h2 class="service-name">Traefik</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
                 <p>
-                    Traefik is een moderne reverse proxy. 
-                    Dat betekent dat het automatisch verkeer kan doorsturen naar de juiste applicaties die achterliggend draaien.
-                    Dit doet het op basis van de domeinnaam of URL.
-                    De kracht van Traefik ligt in dat het automatisch Docker containers kan detecteren.
-                    Hierdoor, wanneer je een nieuwe container opstart, zorgt Traefik ervoor dat deze meteen bereikbaar wordt.
-                    In deze toepassing is deze instelling uitgeschakeld.
+                    Als reverse-proxy stuurt Traefik verkeer door naar achterliggend draaiende applicaties.
+                    Hierdoor wordt het mogelijk om via één domein en één open poort alle web-applicaties aan te bieden.
                 </p>
                 <h3 class="service-subtitle">Motivatie</h3>
                 <p>
-                    Traefik is geïmplementeerd in deze uitwerking omdat deze reverse-proxy aan bod is gekomen tijdens de les.
-                    Persoonlijk had ik nog geen ervaring met reverse-proxies, en dus geen reden om voor een andere dienst te kiezen.
+                    Traefik is de enige reverse-proxy die ik ken, aangezien dit in de les is behandeld geweest.
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
                 <ul>
-                    <li>Automatische detectie van Docker-containers via de Docker-provider.</li>
-                    <li>Routering op basis van Docker-labels.</li>
-                    <li>Containers worden enkel beschikbaar gesteld wanneer <code class="code-inline">traefik.enable=true</code> ingesteld is.</li>
-                    <li>Traefik is op de host uitsluitend bereikbaar via de loopbackinterface.</li>
-                    <li>Statisch intern IP-adres: <code class="code-inline">172.30.0.10</code></li>
-                    <li>Integratie met Authelia via ForwardAuth</li>
-                    <li>Middleware voor het correct doorgeven van het HTTPS-protocol</li>
+                    <!-- AI - OpenAI GPT6.2 -->
+                    <li>Traefik v3 draait als afzonderlijke Docker-container.</li>
+                    <li>Het automatisch beschikbaar stellen van containers wordt uitgeschakeld met <code class="code-inline">--providers.docker.exposedbydefault=false</code>.</li>
+                    <li>Containers worden expliciet beschikbaar gesteld met het label <code class="code-inline">traefik.enable=true</code>.</li>
+                    <li>De routering, middleware en interne bestemmingspoorten worden geconfigureerd aan de hand van Docker-labels in <code class="code-inline">compose.yaml</code>.</li>
+                    <li>Routering gebeurt voornamelijk op basis van URL-paden, met behulp van de functies <code class="code-inline">Path()</code> en <code class="code-inline">PathPrefix()</code>.</li>
+                    <li>Traefik luistert intern op poort 80 via het entrypoint <code class="code-inline">web</code>.</li>
+                    <li>Op de host is Traefik uitsluitend bereikbaar via <code class="code-inline">127.0.0.1:8080</code>.</li>
+                    <li>Traefik krijgt het statische interne IP-adres <code class="code-inline">172.30.0.10</code>, zodat deze binnen Jellyfin als vertrouwde reverse-proxy kan worden ingesteld.</li>
+                    <li>De ForwardAuth-middleware wordt gebruikt om de toegang tot de media-catalogus te laten controleren door Authelia.</li>
+                    <li>De middleware <code class="code-inline">https-headers</code> stelt de HTTP-header <code class="code-inline">X-Forwarded-Proto</code> in op HTTPS, aangezien de TLS-terminatie reeds bij Tailscale gebeurt.</li>
+                    <li>De RedirectRegex-middleware wordt onder andere gebruikt om verzoeken naar <code class="code-inline">/audiobooks/</code> door te sturen naar <code class="code-inline">/audiobookshelf/</code>.</li>
+                    <li>Communicatie met de achterliggende applicaties verloopt via het interne Docker-netwerk.</li>
+                    <li>Traefik heeft geen rechtstreekse toegang tot het geïsoleerde databasenetwerk van MySQL.</li>
                 </ul>
             </div>
 
-            <!--Self-written, Technische opmerkingen door GPT6.2 -->
             <div class="card">
                 <h2 class="service-name">Nginx</h2>
                 <h3 class="service-subtitle">Algemeen doel</h3>
                 <p>
-                    Nginx is een lichte web-server.
-                    Het kan gebruikt worden om statische, of dynamische websites aan te bieden.
+                    Nginx is een lightweight web-server.
+                    Het wordt gebruikt om de statische info pagina aan te bieden.
                 </p>
                 <h3 class="service-subtitle">Motivatie</h3>
                 <p>
-                    Voor statische web-pagina's zoals deze, of licht-dynamische web-pagina's zoals ... volstaat een lightweight webserver. 
+                    Voor statische web-pagina's zoals deze, of licht-dynamische web-pagina's zoals ... volstaat een lightweight webserver.
                     Zwaardere toepassingen zoals Apache bieden misschien meer mogelijkheden aan, maar in de context van deze opdracht zijn deze extra mogelijkheden het niet waard.
                 </p>
                 <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2-->
                 <ul>
-                    <li>Draait de statische info-pagina.</li>
+                    <li>De eigen Docker-image is gebaseerd op <code class="code-inline">nginx:stable-alpine</code>.</li>
+                    <li>De Alpine-variant wordt gebruikt om de omvang van de Docker-image beperkt te houden.</li>
+                    <li>De bronbestanden van de infopagina bevinden zich onder <code class="code-inline">./info-page/src/</code>.</li>
                     <li>De Docker-image wordt opgebouwd aan de hand van een eigen Dockerfile.</li>
-                    <li>De HTML- en CSS-bestanden worden tijdens het buildproces in de image gekopieerd.</li>
-                    <li>De Container stelt zelf geen poorten beschikbaar op de host.</li>
+                    <li>Tijdens het buildproces worden de HTML- en CSS-bestanden gekopieerd naar <code class="code-inline">/usr/share/nginx/html/</code>.</li>
+                    <li>Nginx luistert intern op poort <code class="code-inline">80</code>.</li>
+                    <li>De infopagina wordt via Traefik beschikbaar gesteld op het hoofdpad <code class="code-inline">/</code>.</li>
                     <li>De infopagina is publiek toegankelijk zonder authenticatie.</li>
+                    <li>Bij wijzigingen aan de bronbestanden moet de Docker-image opnieuw opgebouwd worden.</li>
+                    <li>Dit kan gebeuren met het commando <code class="code-inline">sudo docker compose up -d --build info-page</code>.</li>
+                    <li>Het buildproces is eveneens opgenomen in het geautomatiseerde deploymentscript <code class="code-inline">deploy.sh</code>.</li>
                 </ul>
             </div>
 
-            <!-- GPT 6.2 -->
-                <div class="card">
-                    <h2 class="service-name">Authelia</h2>
-                    <h3 class="service-subtitle">Algemeen doel</h3>
-                    <p>
-                        Authelia is een open-source authenticatie- en autorisatieserver die gebruikt kan worden in combinatie met een reverse proxy.
-                        Het doel van Authelia binnen deze opdracht is het centraliseren van de identificatie, authenticatie en toegangscontrole voor de verschillende webapplicaties.
-                    </p>
-                    <h3 class="service-subtitle">Motivatie</h3>
-                    <p>
-                        Door gebruik te maken van een centrale authenticatieserver hoeft niet voor iedere applicatie afzonderlijk een authenticatiemechanisme geïmplementeerd te worden.
-                        Dit vereenvoudigt het beheer van gebruikersaccounts en toegangsrechten.
-                    </p>
-                    <h3 class="service-subtitle">Technische opmerkingen</h3>
-                    <ul>
-                        <li>Draait als afzonderlijke Docker-container.</li>
-                        <li>Gebruikersbeheer gebeurt via een lokaal YAML-bestand.</li>
-                        <li>Wachtwoorden worden gehasht met Argon2id.</li>
-                        <li>SQLite wordt gebruikt voor persistente opslag.</li>
-                        <li>Gevoelige configuratiewaarden worden opgeslagen in afzonderlijke secret-bestanden.</li>
-                        <li>Secrets en gebruikersgegevens worden uitgesloten van versiebeheer.</li>
-                        <li>Authenticatie gebeurt momenteel via single-factor authentication.</li>
-                        <li>Bescherming tegen herhaaldelijke mislukte aanmeldpogingen.</li>
-                        <li>Authenticatieportaal bereikbaar via <code class="code-inline">/authelia/.</code></li>
-                        <li>Integratie met Traefik via ForwardAuth.</li>
-                    </ul>
-                </div>
+            <div class="card">
+                <h2 class="service-name">Authelia</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>
+                    Authelia is een open-source authenticatie- en autorisatieserver die gebruikt kan worden in combinatie met een reverse proxy.
+                    Het doel van Authelia binnen deze opdracht is het centraliseren van de identificatie, authenticatie en toegangscontrole voor de verschillende webapplicaties.
+                </p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    Door gebruik te maken van een centrale authenticatieserver hoeft niet voor iedere applicatie afzonderlijk een authenticatiemechanisme geïmplementeerd te worden.
+                    Dit vereenvoudigt het beheer van gebruikersaccounts en toegangsrechten.
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2-->
+                <ul>
+                    <li>Authelia draait als afzonderlijke Docker-container en luistert intern op poort <code class="code-inline">9091</code>.</li>
+                    <li>Het authenticatieportaal is publiek bereikbaar via <code class="code-inline">/authelia/</code>.</li>
+                    <li>De configuratie wordt beschreven in <code class="code-inline">./authelia/configuration.yml</code>.</li>
+                    <li>Gebruikersaccounts worden bijgehouden in <code class="code-inline">./authelia/users_database.yml</code>.</li>
+                    <li>Wachtwoorden worden gehasht met Argon2id.</li>
+                    <li>Authenticatie gebeurt aan de hand van een gebruikersnaam en wachtwoord.</li>
+                    <li>Het standaard toegangsbeleid is ingesteld op <code class="code-inline">deny</code>.</li>
+                    <li>Integratie met Traefik gebeurt via de ForwardAuth-middleware.</li>
+                    <li>Authelia beschermt zowel de webinterface als de REST API en coverafbeeldingen van de media-catalogus.</li>
+                    <li>Na succesvolle authenticatie wordt gebruikgemaakt van de sessiecookie <code class="code-inline">authelia_session</code>.</li>
+                    <li>Een sessie verloopt na 15 minuten inactiviteit en heeft standaard een maximale geldigheidsduur van één uur.</li>
+                    <li>Na drie mislukte aanmeldpogingen binnen twee minuten wordt de toegang tijdelijk geblokkeerd gedurende tien minuten.</li>
+                    <li>Voor persistente applicatiegegevens wordt gebruikgemaakt van een SQLite-database.</li>
+                    <li>Gevoelige configuratiewaarden worden opgeslagen in afzonderlijke secret-bestanden onder <code class="code-inline">./authelia/secrets/</code>.</li>
+                    <li>Secrets worden ingelezen via omgevingsvariabelen met het achtervoegsel <code class="code-inline">_FILE</code>.</li>
+                    <li>Secrets, gebruikersgegevens en persistente applicatiegegevens worden uitgesloten van versiebeheer.</li>
+                    <li>De initiële generatie van secrets en gebruikersconfiguratie is opgenomen in <code class="code-inline">setup.sh</code>.</li>
+                </ul>
+            </div>
 
-                <!-- Zelf geschreven, Technische opmerkingen door AI -->
-                <div class="card">
-                    <h2 class="service-name">Jellyfin</h2>
-                    <h3 class="service-subtitle">Algemeen doel</h3>
-                    <p>
-                        Jellyfin is een open-source mediaserver.
-                        Op deze server kan men dan verschillende DVD's of Series die thuis op DVD staan, online streamen zonder afhankelijk te zijn van abonnementen.
-                    </p>
-                    <h3 class="service-subtitle">Motivatie</h3>
-                    <p>
-                        Jellyfin is verkozen omdat ik thuis nog heel wat oude, en nieuwe DVD's heb liggen.
-                        Vaak verkies ik streaming-diensten boven deze DVD's, maar toch vind ik dat een DVD iets speciaals heeft dat streaming mist.
-                        Daarom heb ik ervoor gekozen om op deze manier mijn DVD-collectie terug leven in de blazen in de hoop hier terug meer naar te gaan kijken. 
-                    </p>
-                    <h3 class="service-subtitle">Technische opmerkingen</h3>
-                    <ul>
-                        <li>Publiek bereikbaar via <code class="code-inline">/jellyfin/</code>.</li>
-                        <li>interne poort <code clas="code-inline">8096</code>.</li>
-                        <li>Ingebouwde authenticatie en gebruikersbeheer.</li>
-                        <li>SQLite-database voor persistente gegevens.</li>
-                        <li>Afzonderlike volumes voor configuratie, cache en media.</li>
-                        <li>Mediabestanden gemount als read-only.</li>
-                        <li>Geen rechtstreeks gepubliceerde hostpoorten.</li>
-                        <li>Traefik ingesteld als vertrouwde proxy.</li>
-                        <li>Docker-image vastgelegd op een specifieke versietag.</li>
-                    </ul>
-                </div>
+            <div class="card">
+                <h2 class="service-name">Jellyfin</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>
+                    Jellyfin is een open-source mediaserver.
+                    Het kan gedigitaliseerde DVD's, Blu-Ray's en 4K UHD DVD's over het netwerk aanbieden zoals streaming-diensten dit doen.
+                </p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    Thuis heb ik heel wat oudere en nieuwe DVD's liggen, waarvan sommige al met een laagje stof erop.
+                    Via Jellyfin kan ik deze toegankelijker maken om vanop afstand deze te bekijken, en zo terug nieuw leven in te blazen.
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2-->
+                <ul>
+                    <li>Jellyfin draait als afzonderlijke Docker-container.</li>
+                    <li>Jellyfin luistert intern op poort <code class="code-inline">8096</code>.</li>
+                    <li>Voor persistente applicatiegegevens wordt gebruikgemaakt van SQLite.</li>
+                    <li>De configuratiebestanden en applicatiegegevens worden opgeslagen onder <code class="code-inline">./jellyfin/config/</code>.</li>
+                    <li>Cachebestanden worden afzonderlijk opgeslagen onder <code class="code-inline">./jellyfin/cache/</code>.</li>
+                    <li>Mediabestanden worden opgeslagen onder <code class="code-inline">./jellyfin/media/</code>.</li>
+                    <li>De mediabestanden worden via een read-only bind mount beschikbaar gesteld aan de container.</li>
+                    <li>Het interne IP-adres van Traefik (<code class="code-inline">172.30.0.10</code>) wordt binnen Jellyfin ingesteld als vertrouwde reverse-proxy.</li>
+                    <li>De gebruikte Docker-image is vastgelegd op een specifieke versietag.</li>
+                    <li>Films en series worden gedigitaliseerd met behulp van MakeMKV.</li>
+                    <li>Bij het digitaliseren worden de oorspronkelijke video-, audio- en ondertiteltracks zo veel mogelijk behouden.</li>
 
-                <!-- Zelf-geschreven Technische opmerkingen door AI -->
-                <div class="card">
-                    <h2 class="service-name">Navidrome</h2>
-                    <h3 class="service-subtitle">Algemeen doel</h3>
-                    <p>
-                        Navidrome is een self-hosted muziekstreamingserver.
-                        Met dat optische drives moeilijker tot niet meer te vinden zijn in laptops, is het moeilijker geworden om CD's af te spelen.
-                        Hier biedt Navidrome een oplossing voor.
-                        Door een gedigitaliseerde versie van de CD, in lossless of lossy formaat, te adverteren over het internet, kunnen deze vanaf overal gestreamed worden.
-                    </p>
-                    <h3 class="service-subtitle">Motivatie</h3>
-                    <p>
-                        Thuis hebben wij altijd al een grote verzameling CD's gehad.
-                        Deze verzameling is in de afgelopen jaren minder en minder gebruikt.
-                        Toch vind ik het jammer dat klassieke titels zoals Money for Nothing van Dire Straits gewoon stof staan te verzamelen.
-                        Daarom wou ik bij deze een poging doen om deze verzameling nieuw leven in te blazen.
-                    </p>
-                    <h3 class="service-subtitle">Technische opmerkingen</h3>
-                    <ul>
-                        <li>Publiek bereikbaar via <code class="code-inline">/music/</code></li>
-                        <li>De gebruikte interne poort is <code class="code-inline">4533</code>.</li>
-                        <li>De gebruikte docker image is <code class="code-inline">navidrome/navidrome:0.65.0</code>.</li>
-                        <li>Achterliggend gebruikt Navidrome SQLite als database voor persistente gegevens.</li>
-                        <li>Persistente gegevens worden per volume gelinkt aan <code class="code-inline">./navidrome/data</code></li>
-                        <li>De ingebouwde authenticatie wordt gebruikt.</li>
-                        <li>De base URL voor Navidrome is <code class="code-inline">ND_BASEURL=/music</code>.</li>
-                        <li>
-                            Audiobestanden worden per volume gelinkt aan <code class="code-inline">./navidrome/music</code>.
-                            De bestandsstructuur voor albums is: <code class="code-inline">./navidrome/music/[ARTIST]/[ALBUM]</code>
-                        </li>
-                        <li>Audiobestanden worden enkel toegankelijk gesteld met read-only toegang.</li>
-                    </ul>
-                </div>
+                </ul>
+            </div>
 
-                <div class="card">
-                    <h2 class="service-name">Audiobookshelf</h2>
-                    <h3 class="service-subtitle">Algemeen doel</h3>
-                    <p>
-                        Net zoals Navidrome is Audiobookshelf een self-hosted audio streamingdienst.
-                        Het verschil met Navirdrome is dat Audiobookshelf focust op audioboeken en podcasts.
-                        Dit betekent Audiobookshelf je vooruitgang in een audioboek bijhoudt. Zo moet je niet constant zitten zoeken naar het juiste hoofdstuk.
-                        Deze vooruitgang wordt ook gesynchroniseerd tussen verschillende apparaten.
-                    </p>
-                    <h3 class="service-subtitle">Motivatie</h3>
-                    <p>
-                        Als nerd die enorm graag leest, en veel tijd spendeert in andere werelden, is dit in mijn ogen de perfecte oplossing om audioboeken te beheren.
-                        Zo ben ik niet meer afhankelijk van het eco-systeem van Audible, en kan ik van luisterverhalen blijven genieten zonder elke keer te zitten zoeken waar ik gebleven was.
-                    </p>
-                    <h3 class="service-subtitle">Technische opmerkingen</h3>
-                    <ul>
-                        <li>Publiek bereikbaar via <code class="code-inline">/audiobookshelf/</code>.</li>
-                        <li>De gebruikte docker-image is: <code class="code-inline">ghcr.io/advplyr/audiobookshelf:2.38.0</code>.</li>
-                        <li>De Gebruikte interne poort is: <code class="code-inline">80</code>.</li>
-                        <li>Voor de opslag van persisitente gegevens gebruikt Audiobookshelf SQLite.</li>
-                        <li>Audiobookshelf voorziet zelf de nodige authenticatie voor gebruikers te verifiëeren.</li>
-                        <li>Configuraties worden opgeslagen onder <code class="code-inline">./audiobookshelf/config</code>.</li>
-                        <li>De metadata wordt opgeslagen onder <code class="code-inline">./audiobookshelf/metadata</code>.</li>
-                        <li>
-                            Alle <code class="code-inline">.m4b</code> audioboek bestanden worden opgeslagen onder <code class="code-inline">./audiobookshelf/audiobooks</code>.
-                            De audioboeken worden daarna verder onderverdeeld volgens auteur en serie.
-                            Elk audioboek krijgt zijn eigen folder, zoals beschreven staat in de documentatie van Audiobookshelf.
-                        </li>
-                        <li>Audibookshelf krijgt enkel read-only toestemming op de audiobookbestanden.</li>
-                        <li>WebSocker verloopt via Traefik.</li>
-                    </ul>
-                </div>
+            <div class="card">
+                <h2 class="service-name">Navidrome</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>
+                    Navidrome is net zoals Jellyfin een self-hosted mediaserver.
+                    Het verschilt met Jellyfin in dat het niet geoptimaliseerd is voor films en series, maar wel voor CD's.
+                </p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    De verzameling CD's die ik thuis heb liggen met een stoflaag op is nog groter dan mijn verzameling films.
+                    Helaas wordt het ook moeilijker om deze te beluisteren, aangezien dat optische drives minder en minder te vinden zijn in laptops en PC's.
+                    Daarom implementeer ik Navidrome als oplossing hiervoor. 
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2-->
+                <ul>
+                    <li>Navidrome draait als afzonderlijke Docker-container.</li>
+                    <li>De gebruikte Docker-image is <code class="code-inline">navidrome/navidrome:0.65.0</code>.</li>
+                    <li>De Base URL wordt ingesteld via de omgevingsvariabele <code class="code-inline">ND_BASEURL=/music</code>.</li>
+                    <li>Navidrome luistert intern op poort <code class="code-inline">4533</code>.</li>
+                    <li>De ingebouwde authenticatie en het gebruikersbeheer van Navidrome worden gebruikt.</li>
+                    <li>Voor persistente applicatiegegevens wordt gebruikgemaakt van SQLite.</li>
+                    <li>Gebruikersgegevens, afspeellijsten en overige applicatiegegevens worden opgeslagen onder <code class="code-inline">./navidrome/data/</code>.</li>
+                    <li>Muziekbestanden worden opgeslagen onder <code class="code-inline">./navidrome/music/</code>.</li>
+                    <li>De gebruikte bestandsstructuur voor muziekalbums is <code class="code-inline">./navidrome/music/[ARTIST]/[ALBUM]/</code>.</li>
+                    <li>Muziekbestanden worden via een read-only bind mount beschikbaar gesteld aan de container.</li>
+                    <li>Cd's worden gedigitaliseerd met behulp van Exact Audio Copy (EAC).</li>
+                    <li>Muziek wordt voornamelijk opgeslagen in het lossless FLAC-formaat, waardoor de oorspronkelijke audiokwaliteit behouden blijft.</li>
+                    <li>Metadata zoals artiest, album, titel en tracknummer worden gebruikt om de muziekcollectie te organiseren.</li>
+                    <li>Naast de webinterface kunnen ook compatibele Subsonic-clients gebruikt worden om muziek af te spelen.</li>
+
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2 class="service-name">Audiobookshelf</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>
+                    De laatste van de drie streaming-diensten is Audiobookshelf.
+                    Net zoals de andere twee eerder vernoemde streaming-diensten is audiobookshelf self-hosted.
+                    Het onderscheid zichzelf door geoptimaliseerde ondersteuning te bieden voor audioboek bestandsformaten zoals <code class="code-inline">.m4b</code>.
+                </p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    Als "nerd" die enorm graag leest, en zo veel tijd wilt spenderen in andere werelden, is dit in mijn ogen de perfecte oplossing om audioboeken te beheren.
+                    Zo ben ik niet meer afhankelijk van het eco-systeem van Audible, en kan ik van luisterverhalen blijven genieten zonder elke keer te zitten zoeken waar ik gebleven was.
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2-->
+                <ul>
+                    <li>Audiobookshelf draait als afzonderlijke Docker-container.</li>
+                    <li>De gebruikte Docker-image is <code class="code-inline">ghcr.io/advplyr/audiobookshelf:2.38.0</code>.</li>
+                    <li>Verzoeken naar <code class="code-inline">/audiobooks/</code> worden door Traefik doorgestuurd naar <code class="code-inline">/audiobookshelf/</code> via de RedirectRegex-middleware.</li>
+                    <li>Audiobookshelf luistert intern op poort <code class="code-inline">80</code>.</li>
+                    <li>De ingebouwde authenticatie en het gebruikersbeheer van Audiobookshelf worden gebruikt.</li>
+                    <li>Voor persistente applicatiegegevens wordt gebruikgemaakt van SQLite.</li>
+                    <li>Configuratiebestanden en applicatiegegevens worden opgeslagen onder <code class="code-inline">./audiobookshelf/config/</code>.</li>
+                    <li>Metadata en coverafbeeldingen worden opgeslagen onder <code class="code-inline">./audiobookshelf/metadata/</code>.</li>
+                    <li>Audioboekbestanden worden opgeslagen onder <code class="code-inline">./audiobookshelf/audiobooks/</code>.</li>
+                    <li>De gebruikte bestandsstructuur is <code class="code-inline">./audiobookshelf/audiobooks/[AUTHOR]/[SERIES]/[TITLE]/</code>, waarbij de serie optioneel is.</li>
+                    <li>Audioboekbestanden worden via een read-only bind mount beschikbaar gesteld aan de container.</li>
+                    <li>Audioboeken worden voornamelijk opgeslagen in het M4B-formaat, dat onder andere ondersteuning biedt voor hoofdstukken en metadata.</li>
+                    <li>De luistervoortgang wordt per gebruiker bijgehouden en gesynchroniseerd tussen verschillende apparaten.</li>
+                    <li>WebSocket-verbindingen worden via Traefik afgehandeld.</li>
+
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2 class="service-name">Media Catalogue</h2>
+                <h3 class="service-subtitle">Algemeen doel</h3>
+                <p>Een eigen webapplicatie die bijhoudt welke boeken, dvds, cds of audioboeken er in mijn fysieke of digitale mediacollecite zitten.</p>
+                <h3 class="service-subtitle">Motivatie</h3>
+                <p>
+                    Dit was waarschijnlijk het grootste luxe-probleem dat ik had in mijn leven, dus ik wou dat graag oplossen.
+                    Met een boeken-, cd-, dvd-, en audioboeken collectie die makkelijk meerdere kasten vult en alleen maar blijft groeien, is het wel handig om snel te kunnen zien welke media ik al bezit.
+                </p>
+                <h3 class="service-subtitle">Technische opmerkingen</h3>
+                <!-- AI - OpenAI GPT6.2-->
+                <ul>
+                    <li>De media-catalogus is een zelfgeschreven full-stack webapplicatie.</li>
+                    <li>De frontend is geschreven in HTML, CSS en TypeScript.</li>
+                    <li>Voor het ontwikkelen en compileren van de frontend wordt gebruikgemaakt van Vite.</li>
+                    <li>De backend is geschreven in TypeScript en maakt gebruik van Node.js en Express.</li>
+                    <li>Communicatie tussen de frontend en backend gebeurt via een REST API.</li>
+                    <li>De applicatie ondersteunt alle vier de CRUD-operaties (Create, Read, Update en Delete).</li>
+                    <li>De REST API maakt gebruik van de HTTP-methodes GET, POST, PUT en DELETE.</li>
+                    <li>Voor de persistente opslag van mediagegevens wordt gebruikgemaakt van MySQL.</li>
+                    <li>De communicatie met MySQL gebeurt via de <code class="code-inline">mysql2</code>-package.</li>
+                    <li>De verbinding tussen de backend en de database wordt versleuteld aan de hand van TLS.</li>
+                    <li>De mediacollectie wordt onderverdeeld in vier categorieën: boeken, dvd's, cd's en audioboeken.</li>
+                    <li>Elke categorie beschikt over een afzonderlijke tabel binnen de database.</li>
+                    <li>Coverafbeeldingen worden opgeslagen onder <code class="code-inline">./media-catalogue/uploads/covers/</code>.</li>
+                    <li>Coverafbeeldingen worden benoemd aan de hand van hun ISBN- of EAN-nummer, zodat verschillende edities van hetzelfde werk onderscheiden kunnen worden.</li>
+                    <li>De database bewaart enkel het relatieve bestandspad naar de coverafbeelding, niet de afbeelding zelf.</li>
+                    <li>Coverafbeeldingen worden via een read-only bind mount beschikbaar gesteld aan de container.</li>
+                    <li>De applicatie wordt opgebouwd aan de hand van een multi-stage Dockerfile.</li>
+                    <li>De gecompileerde frontend, REST API en coverafbeeldingen worden aangeboden vanuit dezelfde Express-server.</li>
+                    <li>Express luistert intern op poort <code class="code-inline">3000</code>.</li>
+                    <li>De container is verbonden met zowel het algemene Docker-netwerk als het geïsoleerde databasenetwerk.</li>
+                    <li>Authenticatie en toegangscontrole worden extern afgehandeld door Authelia, via de ForwardAuth-middleware van Traefik.</li>
+                    <li>Zowel de frontend als de REST API en coverafbeeldingen zijn onderhevig aan deze toegangscontrole.</li>
+                    <li>Databasewachtwoorden worden ingelezen vanuit afzonderlijke Docker-secrets.</li>
+                    <li>Het opbouwen en uitrollen van de applicatie is opgenomen in <code class="code-inline">deploy.sh</code>.</li>
+                </ul>
+            </div>
         </section>
 
         <section id="deployment">
             <h1>Deployment</h1>
-            <h2>Git & GitHub</h2>
+            <h2>Git &amp; GitHub</h2>
             <p>
-                Git is de verkozen versiebeheer software die gebruikt wordt tijdens development van die project.
-                Ook worden de broncode van dit project publiek opengesteld op GitHub.
-                De link daarvoor is <a href="https://github.com/STheGinger/DevOps-EXAMENOPDRACHT">hier</a> terug te vinden.
-                Voor de commit-berichten zo ordelijk mogelijk te houden. Heb ik gekozen om het "Conventional Commits" formaat.
-                Geheime gegevens, zoals wachtwoorden, e-mail adressen en persoonsgegevens worden uitgesloten uit de GitHub updates.
-                Dit wordt gedaan door de bestandsnamen toe te voegen aan het <code class="code-inline">.gitignore</code> bestand.
+                Git is de versiebeheersoftware die ik tijdens de ontwikkeling van dit project gebruik. De broncode, Dockerfiles, het Docker Compose-bestand en de automatiseringsscripts worden bijgehouden op GitHub.
+                De repository is <a href="https://github.com/STheGinger/DevOps-EXAMENOPDRACHT">hier</a> terug te vinden.
+                Om de geschiedenis van het project overzichtelijk te houden, maak ik voor de commit-berichten gebruik van het Conventional Commits-formaat.
+                Gevoelige gegevens, lokale applicatiedata en mediabestanden horen niet thuis in de repository. Deze worden uitgesloten aan de hand van het <code class="code-inline">.gitignore</code>-bestand.
+                Het is hierbij belangrijk dat bestanden die reeds door Git worden bijgehouden, niet automatisch uit het versiebeheer verdwijnen door ze aan dit bestand toe te voegen.
             </p>
+            <!-- AI - OpenAI GPT6.2 -->
             <h2>Docker</h2>
             <p>
-                Voor zelf-geschreven applicaties maak ik gebruik van Dockerfiles om hiervan custom images te maken.
-                Alle images worden centraal beschreven vanuit een docker-compose bestand.
-                Vanuit ditzelfde docker-compose bestand kan men ook alle containers in één keer opstarten.
+                De volledige containeromgeving wordt centraal beschreven in <code class="code-inline">compose.yaml</code>.
+                Voor de infopagina en de media-catalogus worden eigen images opgebouwd aan de hand van Dockerfiles. Voor de overige diensten worden bestaande Docker-images gebruikt.
+                In het Compose-bestand worden onder andere de images, netwerken, volumes, omgevingsvariabelen, secrets en routeringsregels vastgelegd.
+                Hierdoor kunnen de containers opnieuw aangemaakt worden zonder elke dienst afzonderlijk te moeten installeren en configureren.
+            </p>
+            <p>
+                Er wordt een onderscheid gemaakt tussen de applicaties zelf en hun persistente gegevens. De images en containers zijn vervangbaar, terwijl de configuratiebestanden, gebruikersgegevens en mediabestanden via bind mounts buiten de containers worden opgeslagen.
+                Voor MySQL wordt het benoemde Docker-volume <code class="code-inline">catalogue-db-data</code> gebruikt. Hierdoor blijven de gegevens behouden wanneer de databasecontainer opnieuw wordt aangemaakt.
+                Een herstartbeleid (<code class="code-inline">restart: unless-stopped</code>) zorgt ervoor dat de diensten automatisch hervat worden na een herstart, tenzij ze bewust gestopt werden.
             </p>
             <h2>Docker Networking</h2>
-            <!-- AI -->
             <p>
-                Docker verkrijgt toegang tot het internet via een Bridged network driver, die een subnet heeft van <code class="code-inline">172.30.0.0/24</code>.
-                Deze netwerk driver zorgt ervoor dat de draaiende containers een IP-adres krijgen in het subnet <code class="code-inline">172.30.0.128/25</code>.
-                Traefik krijgt een statisch IP-adres:<code class="code-inline">172.30.0.10</code>
-                Dit is noodzakelijk omdat ... (Reden uitvogelen)
+                Binnen deze infrastructuur wordt gebruikgemaakt van twee afzonderlijke Docker-netwerken, beide met de bridge-driver.
+            </p>
+            <h3 class="service-subtitle">Algemeen netwerk</h3>
+            <p>
+                Het algemene netwerk gebruikt het subnet <code class="code-inline">172.30.0.0/24</code> met gateway <code class="code-inline">172.30.0.1</code>.
+                De adressen die dynamisch worden toegekend, komen uit het bereik <code class="code-inline">172.30.0.128/25</code>.
+                Traefik krijgt daarbuiten het statische IP-adres <code class="code-inline">172.30.0.10</code>, zodat Jellyfin dit adres als vertrouwde reverse-proxy kan blijven herkennen wanneer de container opnieuw wordt aangemaakt.
+                Via dit algemene netwerk kan Traefik de webapplicaties en Authelia bereiken. De applicaties hoeven daarvoor geen eigen poorten op de host te publiceren.
+            </p>
+            <h3 class="service-subtitle">Databasenetwerk</h3>
+            <p>
+                Het netwerk <code class="code-inline">catalogue-internal</code> is ingesteld als intern Docker-netwerk (<code class="code-inline">internal: true</code>).
+                Enkel de media-catalogus en de MySQL-container zijn hiermee verbonden. MySQL luistert intern op poort 3306, maar deze poort wordt niet gepubliceerd op de host.
+                De media-catalogus is met beide netwerken verbonden, zodat deze enerzijds bereikbaar is via Traefik en anderzijds met de database kan communiceren.
+                Aan de hand van het label <code class="code-inline">traefik.docker.network</code> wordt expliciet aangegeven welk netwerk Traefik moet gebruiken om de media-catalogus te bereiken.
+                De verbinding met MySQL wordt versleuteld via TLS. De backend vertrouwt het CA-certificaat van de database, dat bij de deployment gecontroleerd wordt.
+            </p>
+            <h2>Automatisering</h2>
+            <p>
+                Om de deployment zo veel mogelijk te automatiseren, wordt gebruikgemaakt van Bash-scripts. De voorbereiding van de projectmap en het uitrollen van de diensten worden opgesplitst in twee scripts.
+                Deze scripts kunnen opnieuw uitgevoerd worden op een bestaande installatie, zonder bestaande gebruikersgegevens of wachtwoorden bewust te overschrijven.
+            </p>
+            <h3 class="service-subtitle">setup.sh</h3>
+            <p>
+                Dit script bereidt de projectmap voor nadat de repository gekloond is. Het besturingssysteem, Docker, Docker Compose, Tailscale en de nodige hostconfiguratie moeten reeds aanwezig zijn.
+            </p>
+            <ul>
+                <li>Controleren of de nodige software en bronbestanden aanwezig zijn.</li>
+                <li>Aanmaken van ontbrekende mappen voor persistente gegevens, mediabestanden, covers en secrets.</li>
+                <li>Genereren van ontbrekende secrets voor Authelia en MySQL en instellen van de nodige bestandsrechten.</li>
+                <li>Interactief aanmaken van een eerste Authelia-gebruiker indien er nog geen gebruikersbestand bestaat.</li>
+                <li>Controleren of gevoelige bestanden uitgesloten zijn van versiebeheer.</li>
+                <li>Behouden van bestaande bestanden en gegevens. Indien een bestaande database haar oorspronkelijke secrets mist, wordt het script afgebroken.</li>
+            </ul>
+            <h3 class="service-subtitle">deploy.sh</h3>
+            <p>
+                Dit script staat in voor de eigenlijke deployment. Het wordt uitgevoerd nadat de projectmap voorbereid is.
+            </p>
+            <ol>
+                <li>Controleren van de Compose-configuratie, bronbestanden en vereiste secrets.</li>
+                <li>Downloaden van ontbrekende Docker-images en opbouwen van de eigen images.</li>
+                <li>Opstarten van MySQL en wachten tot de database en haar vier tabellen toegankelijk zijn.</li>
+                <li>Ophalen van het publieke MySQL CA-certificaat indien dit ontbreekt, of controleren of het bestaande certificaat nog overeenkomt.</li>
+                <li>Opstarten van de overige Docker-containers.</li>
+                <li>Intern testen van de frontend en de vier API-endpoints van de media-catalogus.</li>
+                <li>Weergeven van de status van de containers en Tailscale Funnel.</li>
+            </ol>
+            <p>
+                De drie scripts (<code class="code-inline">setup.sh</code>, <code class="code-inline">deploy.sh</code> en <code class="code-inline">backup.sh</code>) gebruiken dezelfde lock via <code class="code-inline">flock</code>.
+                Hierdoor kan een deployment niet gelijktijdig met een back-up uitgevoerd worden.
+            </p>
+            <h3 class="service-subtitle">Deployment op een voorbereide server</h3>
+            <p>De repository kan gekloond en uitgerold worden aan de hand van de volgende commando's:</p>
+            <pre class="code">git clone https://github.com/STheGinger/DevOps-EXAMENOPDRACHT.git
+cd DevOps-EXAMENOPDRACHT
+sudo bash setup.sh
+sudo bash deploy.sh</pre>
+            <p>
+                Bij een nieuwe installatie moeten de initiële gebruikersaccounts en mediabibliotheken van Jellyfin, Navidrome en Audiobookshelf nog via hun eigen webinterfaces ingesteld worden. Ook de koppeling van de server aan het Tailscale-account gebeurt afzonderlijk.
+                De diensten worden eerst via een private verbinding geconfigureerd, voordat ze publiek beschikbaar worden gemaakt. Het deploymentscript kan daarna met de optie <code class="code-inline">--enable-funnel</code> de publieke Funnel activeren.
+                Op een bestaande installatie blijft de Funnel-configuratie standaard behouden. Bij een andere Tailscale-hostnaam moeten ook de configuraties die deze domeinnaam gebruiken aangepast worden.
+            </p>
+            <h2>Testen van de deployment</h2>
+            <p>
+                Om de reproduceerbaarheid van de infrastructuur te testen, heb ik de bestaande containers en images verwijderd en de diensten vervolgens opnieuw uitgerold. De persistente data en het MySQL-volume werden hierbij behouden.
+                Tijdens deze test kwam een probleem met de MySQL-authenticatie aan het licht: na een herstart was volledige authenticatie opnieuw nodig en weigerde de databaseclient de RSA-sleutel onbeveiligd op te halen.
+                Dit werd opgelost door TLS te configureren voor de interne databaseverbinding en het CA-certificaat persistent beschikbaar te stellen.
+                Na de correcties en de introductie van de automatiseringsscripts is de clean deployment opnieuw succesvol getest. Een volledig herstel op een nieuwe server werd nog niet getest.
             </p>
         </section>
 
         <section id="backups">
             <h1>Back-ups</h1>
+            <!-- AI - OpenAI GPT6.2 -->
+            <h2>Back-upstrategie</h2>
+            <p>
+                Het belangrijkste onderdeel van de infrastructuur dat behouden moet blijven, zijn de gegevens. De Docker-images, containers en netwerken kunnen opnieuw opgebouwd worden vanuit de repository, waardoor het niet nodig is om een volledige kopie van de server of de Docker-omgeving te bewaren.
+                Ik maak gebruik van een externe harde schijf die rechtstreeks via USB verbonden is met de server.
+                Om de benodigde opslagruimte te beperken, wordt slechts één actuele back-up bijgehouden. Nieuwe of gewijzigde bestanden worden overgenomen en bestanden die op de server verwijderd zijn, worden bij een volgende back-up ook uit de back-up verwijderd.
+                Dit is dus een spiegelkopie en geen systeem met historische versies of dagelijkse snapshots.
+            </p>
+            <h2>Externe opslag</h2>
+            <p>
+                De externe harde schijf gebruikt het EXT4-bestandssysteem en wordt aangekoppeld onder <code class="code-inline">/mnt/backup</code>.
+                In <code class="code-inline">/etc/fstab</code> wordt de schijf geïdentificeerd aan de hand van de UUID, zodat de configuratie niet afhankelijk is van een wisselende apparaatnaam zoals <code class="code-inline">/dev/sdb1</code>.
+                De optie <code class="code-inline">x-systemd.automount</code> zorgt ervoor dat de schijf automatisch aangekoppeld wordt wanneer deze aangesproken wordt. Met <code class="code-inline">nofail</code> kan de server ook opstarten wanneer de schijf niet aangesloten is.
+                Voor iedere back-up wordt de UUID van de aangekoppelde schijf gecontroleerd, zodat de back-up niet per ongeluk naar de interne harde schijf geschreven wordt.
+            </p>
+            <h2>Welke gegevens worden geback-upt?</h2>
+            <ul>
+                <li>De films en series van Jellyfin, muziek van Navidrome en audioboeken van Audiobookshelf.</li>
+                <li>De coverafbeeldingen van de media-catalogus en de metadata van de mediaservices.</li>
+                <li>Configuratiebestanden en persistente applicatiegegevens, waaronder gebruikersaccounts, afspeellijsten en kijk- en luistervoortgang.</li>
+                <li>De SQLite-databases van Authelia, Jellyfin, Navidrome en Audiobookshelf.</li>
+                <li>De MySQL-database van de media-catalogus, via een SQL-export.</li>
+                <li>De lokale secrets, het MySQL CA-certificaat en de gebruikersconfiguratie van Authelia.</li>
+                <li>De projectbestanden, waaronder de broncode, Dockerfiles, Compose-configuratie en scripts.</li>
+            </ul>
+            <p>
+                Docker-images, containers en netwerken worden niet geback-upt. Ook opnieuw genereerbare bestanden, zoals de Jellyfin-cache, <code class="code-inline">node_modules/</code> en de gecompileerde bestanden van de media-catalogus, worden uitgesloten.
+                De Git-geschiedenis wordt niet apart gekopieerd, aangezien deze bijgehouden wordt via GitHub.
+            </p>
+            <h2>backup.sh</h2>
+            <p>
+                De volledige back-up wordt uitgevoerd door het Bash-script <code class="code-inline">backup.sh</code>. Om de beschikbaarheid van de diensten te behouden, worden de Docker-containers tijdens de back-up niet bewust gestopt.
+                Het script controleert eerst de externe schijf, de vereiste mappen en secrets. Vervolgens worden drie stappen uitgevoerd.
+            </p>
+            <h3 class="service-subtitle">1. Bestanden kopiëren met rsync</h3>
+            <p>
+                De projectbestanden en mediabestanden worden gekopieerd met <code class="code-inline">rsync</code>.
+                Na de eerste back-up worden enkel nieuwe of gewijzigde bestanden opnieuw overgedragen. Met <code class="code-inline">--delete-delay</code> en <code class="code-inline">--delete-excluded</code> worden overbodige bestanden op de bestemming verwijderd.
+                Actieve databasebestanden en hun journalbestanden worden niet rechtstreeks gekopieerd. De bestaande SQLite-back-ups worden beschermd tegen verwijdering totdat de nieuwe databasekopieën gemaakt zijn.
+                Tijdens het kopiëren worden onder andere de voortgang, overdrachtssnelheid en statistieken weergegeven. Onderbroken bestandsoverdrachten kunnen bij een volgende uitvoering gedeeltelijk hergebruikt worden.
+            </p>
+            <h3 class="service-subtitle">2. SQLite-databases</h3>
+            <p>
+                Voor SQLite wordt het ingebouwde commando <code class="code-inline">.backup</code> gebruikt. Hiermee kan een consistente kopie van een actieve database gemaakt worden zonder de bijbehorende dienst offline te halen.
+                De kopie wordt eerst naar een tijdelijk bestand geschreven en gecontroleerd aan de hand van <code class="code-inline">PRAGMA quick_check</code>. Pas na een geslaagde controle wordt de vorige databasekopie vervangen.
+            </p>
+            <h3 class="service-subtitle">3. MySQL-database</h3>
+            <p>
+                Voor MySQL wordt gebruikgemaakt van <code class="code-inline">mysqldump --single-transaction</code> vanuit de draaiende databasecontainer. Hiermee wordt een consistente logische back-up van de InnoDB-tabellen gemaakt zonder de databasecontainer stil te leggen.
+                De export wordt eerst naar een tijdelijk bestand geschreven. Wanneer de export succesvol voltooid is, wordt hiermee de vorige SQL-back-up vervangen.
+                Bijgevolg hoeft het volledige Docker-volume niet gekopieerd te worden.
+            </p>
+            <h2>Automatische uitvoering en controle</h2>
+            <p>
+                De back-up wordt dagelijks om 03:00 uur uitgevoerd via de crontab van de root-gebruiker. Hetzelfde script kan ook handmatig uitgevoerd worden.
+                Met <code class="code-inline">flock</code> wordt voorkomen dat twee back-ups of een back-up en een deployment gelijktijdig uitgevoerd worden.
+            </p>
+            <pre class="code">sudo bash backup.sh</pre>
+            <p>
+                De back-up bevindt zich onder <code class="code-inline">/mnt/backup/devops/</code>. De projectbestanden en SQLite-kopieën bevinden zich in de submap <code class="code-inline">project/</code> en de MySQL-export wordt opgeslagen als <code class="code-inline">mysql.sql</code>.
+                Het bestand <code class="code-inline">last-success.txt</code> bevat het tijdstip van de laatste volledig doorlopen back-up. Het script maakt tijdens de uitvoering ook een statusbestand <code class="code-inline">backup-in-progress.txt</code> aan en verwijdert dit na afloop van een geslaagde uitvoering.
+                De uitvoer van de geplande back-up wordt bijgehouden in een logbestand, zodat eventuele fouten achteraf nagekeken kunnen worden.
+            </p>
+            <pre class="code">sudo cat /mnt/backup/devops/last-success.txt
+sudo tail -n 50 /var/log/devops-backup.log</pre>
+            <h2>Herstel bij een defecte server</h2>
+            <p>
+                Bij een defecte interne harde schijf kan de infrastructuur opnieuw opgebouwd worden op een voorbereide Ubuntu Server. De onderstaande procedure beschrijft het beoogde herstelproces.
+            </p>
+            <ol>
+                <li>De nodige hostsoftware installeren en de repository opnieuw klonen.</li>
+                <li>De bestanden van de externe back-up terugplaatsen, inclusief de oorspronkelijke configuraties, accounts, secrets en bestandsrechten. Dit gebeurt voordat de applicaties opgestart worden.</li>
+                <li>Met <code class="code-inline">setup.sh</code> de projectmap controleren en eventuele ontbrekende mappen aanmaken.</li>
+                <li>MySQL initialiseren met de oorspronkelijke credentials en de SQL-export importeren in de nieuwe database. Het nieuwe CA-certificaat moet gecontroleerd en beschikbaar gesteld worden wanneer dit verschilt van het oude certificaat.</li>
+                <li>Met <code class="code-inline">deploy.sh</code> de images en containers opnieuw opbouwen en uitrollen.</li>
+                <li>Controleren of de gegevens, gebruikersaccounts, mediabibliotheken, authenticatie en publieke bereikbaarheid correct hersteld zijn.</li>
+            </ol>
+            <h2>Beperkingen</h2>
+            <p>
+                De gekozen strategie beperkt het opslagverbruik en vermijdt geplande downtime van de diensten, maar heeft ook enkele beperkingen.
+                Omdat slechts één spiegelkopie bewaard wordt, kunnen verwijderde of overschreven bestanden na een volgende succesvolle back-up niet meer uit een oudere versie hersteld worden.
+                De back-up is geen gelijktijdige snapshot van alle applicaties; bij een mislukte uitvoering kan een deel van de bestanden al bijgewerkt zijn.
+                De externe schijf is niet versleuteld en bevat ook gevoelige gegevens. Het is daarom belangrijk om de fysieke toegang tot deze schijf te beperken.
+                De schijf bevindt zich bovendien op dezelfde locatie als de server, waardoor deze oplossing geen volledige 3-2-1-back-upstrategie vormt.
+                Een volledige disaster recovery naar een andere server moet nog getest worden.
+            </p>
         </section>
     </main>
     <!-- DOCUMENTATIE TEMPLATE
